@@ -38,7 +38,7 @@ struct JournalView: View {
 
                     Group {
                         switch tab {
-                        case .days: DaysList(days: days)
+                        case .days: DaysCalendar(days: days)
                         case .journeys: JourneysList()
                         case .places: PlacesTimeline(days: days)
                         case .nature: NatureCollection(days: days)
@@ -259,16 +259,214 @@ private struct JournalTabs: View {
 
 // MARK: - Дни
 
-private struct DaysList: View {
+/// Дни пути в календаре по месяцам: насыщенность клетки — сколько пройдено пешком.
+private struct DaysCalendar: View {
     let days: [JournalDay]
+    @State private var month: Date = Calendar.current.startOfMonth(for: .now)
+    @State private var selectedKey: String = DayKey.key(.now)
+
+    private var cal: Calendar { Calendar.current }
 
     var body: some View {
-        LazyVStack(spacing: 10) {
-            ForEach(days) { day in
+        let byKey = Dictionary(uniqueKeysWithValues: days.map { ($0.key, $0) })
+        let firstMonth = cal.startOfMonth(for: days.last?.date ?? .now)
+        let lastMonth = cal.startOfMonth(for: days.first?.date ?? .now)
+        let monthDays = days.filter { cal.isDate($0.date, equalTo: month, toGranularity: .month) }
+
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 12) {
+                header(canBack: month > firstMonth, canForward: month < lastMonth)
+                weekdayRow
+                grid(byKey: byKey)
+                    .contentShape(Rectangle())
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 30).onEnded { value in
+                            guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                            if value.translation.width < 0, month < lastMonth { shift(1) }
+                            if value.translation.width > 0, month > firstMonth { shift(-1) }
+                        }
+                    )
+                legend
+            }
+            .panel()
+
+            monthSummary(monthDays)
+
+            if let day = byKey[selectedKey] {
                 NavigationLink(value: day) { DayCard(day: day) }
                     .buttonStyle(.plain)
+                    .id(day.key)
+                    .transition(.opacity)
             }
         }
+        .animation(.easeOut(duration: 0.2), value: selectedKey)
+        .animation(.easeOut(duration: 0.2), value: month)
+    }
+
+    private func shift(_ months: Int) {
+        guard let next = cal.date(byAdding: .month, value: months, to: month) else { return }
+        month = next
+        // В новом месяце выбираем последний день пути, чтобы под календарём сразу была карточка.
+        if let last = days.first(where: { cal.isDate($0.date, equalTo: next, toGranularity: .month) }) {
+            selectedKey = last.key
+        }
+    }
+
+    private func header(canBack: Bool, canForward: Bool) -> some View {
+        HStack {
+            Button { shift(-1) } label: {
+                Image(systemName: "chevron.left").frame(width: 36, height: 30)
+            }
+            .disabled(!canBack)
+            .opacity(canBack ? 1 : 0.25)
+            Spacer()
+            Text(Self.monthTitle(month))
+                .font(.display(19, weight: .regular))
+                .foregroundStyle(Color.parchment)
+            Spacer()
+            Button { shift(1) } label: {
+                Image(systemName: "chevron.right").frame(width: 36, height: 30)
+            }
+            .disabled(!canForward)
+            .opacity(canForward ? 1 : 0.25)
+        }
+        .font(.system(size: 14, weight: .medium))
+        .foregroundStyle(Color.gold)
+        .buttonStyle(.plain)
+    }
+
+    private var weekdayRow: some View {
+        let symbols = cal.veryShortStandaloneWeekdaySymbols
+        let ordered = (0..<7).map { symbols[(cal.firstWeekday - 1 + $0) % 7] }
+        return HStack(spacing: 0) {
+            ForEach(Array(ordered.enumerated()), id: \.offset) { _, symbol in
+                Text(symbol)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Color.ash)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func grid(byKey: [String: JournalDay]) -> some View {
+        let count = cal.range(of: .day, in: .month, for: month)?.count ?? 30
+        let lead = (cal.component(.weekday, from: month) - cal.firstWeekday + 7) % 7
+        let cells: [Date?] = Array(repeating: nil, count: lead) + (0..<count).map { cal.date(byAdding: .day, value: $0, to: month) }
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+            ForEach(Array(cells.enumerated()), id: \.offset) { _, date in
+                if let date {
+                    let key = DayKey.key(date)
+                    CalendarCell(date: date, day: byKey[key], isSelected: key == selectedKey)
+                        .onTapGesture { if byKey[key] != nil { selectedKey = key } }
+                } else {
+                    Color.clear.frame(height: 50)
+                }
+            }
+        }
+    }
+
+    private var legend: some View {
+        HStack(spacing: 6) {
+            Text("меньше")
+            ForEach(1..<5) { level in
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(Color.gold.opacity(CalendarCell.opacity(level: level)))
+                    .frame(width: 12, height: 12)
+            }
+            Text("больше км")
+            Spacer()
+            Image(systemName: "circle.fill").font(.system(size: 4)).foregroundStyle(Color.parchment)
+            Text("событие")
+        }
+        .font(.system(size: 10))
+        .foregroundStyle(Color.ash)
+    }
+
+    private func monthSummary(_ monthDays: [JournalDay]) -> some View {
+        let km = monthDays.reduce(0) { $0 + $1.walkedKm }
+        let steps = monthDays.reduce(0) { $0 + $1.steps }
+        let active = monthDays.filter(\.isActive).count
+        return HStack(spacing: 14) {
+            Text("\(Fmt.km(km)) км")
+            Text(String(localized: "\(Fmt.steps(steps)) шагов"))
+            Text("активных дней: \(active)")
+        }
+        .font(.system(size: 12))
+        .foregroundStyle(Color.ash)
+        .monospacedDigit()
+    }
+
+    /// «Октябрь 2026»: именительный падеж месяца (LLLL), с заглавной буквы.
+    static func monthTitle(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale.current
+        f.dateFormat = "LLLL yyyy"
+        let text = f.string(from: date)
+        return text.prefix(1).uppercased() + text.dropFirst()
+    }
+}
+
+/// Клетка календаря: число, километры и насыщенность по пройденному.
+private struct CalendarCell: View {
+    let date: Date
+    let day: JournalDay?
+    let isSelected: Bool
+
+    /// Уровни: 0 — не ходил, 1 — до 2 км, 2 — до 5, 3 — до 8, 4 — от 8 км.
+    static func level(km: Double) -> Int {
+        switch km {
+        case ..<0.05: 0
+        case ..<2: 1
+        case ..<5: 2
+        case ..<8: 3
+        default: 4
+        }
+    }
+
+    static func opacity(level: Int) -> Double { [0, 0.16, 0.32, 0.55, 0.85][level] }
+
+    var body: some View {
+        let inJourney = day != nil
+        let level = day.map { Self.level(km: $0.walkedKm) } ?? 0
+        let isToday = day?.isToday ?? false
+        VStack(spacing: 1) {
+            Text("\(Calendar.current.component(.day, from: date))")
+                .font(.system(size: 14, weight: isToday ? .bold : .regular))
+                .foregroundStyle(textColor(level: level, inJourney: inJourney, isToday: isToday))
+            if let day, day.walkedKm >= 0.05 {
+                Text(Fmt.km(day.walkedKm))
+                    .font(.system(size: 9, weight: .medium))
+                    .foregroundStyle(level >= 3 ? Color.night.opacity(0.75) : Color.ash)
+                    .monospacedDigit()
+            } else {
+                Text(verbatim: " ").font(.system(size: 9))
+            }
+            Circle()
+                .fill(day?.hasEvents == true || day?.note != nil ? (level >= 3 ? Color.night.opacity(0.7) : Color.parchment) : .clear)
+                .frame(width: 4, height: 4)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 50)
+        .background(Color.gold.opacity(Self.opacity(level: level)), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .stroke(isSelected ? (level >= 3 ? Color.parchment : Color.gold) : (isToday ? Color.gold.opacity(0.4) : .clear),
+                        lineWidth: isSelected ? 2 : 1)
+        )
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private func textColor(level: Int, inJourney: Bool, isToday: Bool) -> Color {
+        if !inJourney { return Color.ash.opacity(0.35) }
+        if level >= 3 { return Color.night }
+        return isToday ? Color.gold : Color.parchment
+    }
+}
+
+private extension Calendar {
+    func startOfMonth(for date: Date) -> Date {
+        self.date(from: dateComponents([.year, .month], from: date)) ?? date
     }
 }
 
