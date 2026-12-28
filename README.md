@@ -24,6 +24,7 @@ open Jaiau.xcodeproj
 
 - `Jaiau/Data/SpringRoute.swift` — контент маршрута: стоянки, фауна, персонажи, испытания.
 - `Jaiau/Models/Encounter.swift`, `Jaiau/Data/EncounterTexts.swift` — встречи дня: природа открывается на первом километре дня, дорога на третьем. Подбираются по месяцу и местности, без повторов, пока есть новые.
+- `Jaiau/Geo/StopNature.swift` — звери и растения на стоянках своих маршрутов, из того же каталога: по месяцу, местности и ареалу. Встреченные запоминаются в день прихода.
 - `Jaiau/Geo/RoadPeople.swift`, `Jaiau/Data/RoadPeopleTexts.swift` — люди на стоянках своих маршрутов.
 - `Jaiau/Data/TrailNotes.swift` — фразы о дороге для главного экрана, по местности и времени года.
 - `Jaiau/Services/GameEngine.swift` — игровая логика: шаги → км, стадо, события, стоянки.

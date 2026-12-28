@@ -7,7 +7,7 @@ enum Pictogram: String, Codable, CaseIterable {
     case yurt, tree, spruce, reeds, mausoleum, ruins, tulip
     case elder, dombra, well, hammer, crescent, fish, bow, book, bowl, sun, lightning
     case snow, whirlwind, wave
-    case truck, car, bike, train, child, apa, teapot
+    case truck, car, bike, train, child, apa, teapot, cat, beaver, squirrel
 
     var isStroke: Bool { [.snow, .whirlwind, .wave].contains(self) }
     var evenOdd: Bool { [.yurt, .mausoleum, .crescent, .fish, .book, .bowl].contains(self) }
@@ -62,6 +62,9 @@ enum Pictogram: String, Codable, CaseIterable {
         case .child: return "Ребёнок"
         case .apa: return "Апа"
         case .teapot: return "Чайник"
+        case .cat: return "Кошка"
+        case .beaver: return "Бобр"
+        case .squirrel: return "Белка"
         }
     }
 }
@@ -461,6 +464,33 @@ private enum PictogramLibrary {
             b.poly([(34, 82), (62, 82), (66, 90), (30, 90)])
             b.ellipse(18, 60, 14, 16)
             b.ellipse(18, 60, 8.5, 10.5, hole: true)
+
+        case .beaver:
+            // Низкое тело и плоский хвост-лопатка
+            b.poly([(30, 90), (25, 76), (31, 61), (45, 51), (62, 49), (76, 45), (87, 50), (94, 59), (91, 67), (81, 71), (79, 82), (74, 90)])
+            b.poly([(36, 80), (22, 76), (10, 77), (2, 83), (6, 91), (20, 93), (36, 91)])
+            b.ellipse(76, 46, 5, 5)
+            b.poly([(66, 86), (82, 88), (84, 93), (64, 93)])
+
+        case .squirrel:
+            // Сидит столбиком с орехом, хвост дугой над спиной
+            b.poly([(44, 92), (26, 88), (13, 72), (8, 50), (13, 30), (26, 19), (39, 23), (43, 35), (36, 42), (29, 40), (26, 52), (31, 66), (44, 74)])
+            b.poly([(38, 92), (37, 74), (45, 58), (56, 48), (61, 37), (71, 31), (83, 36), (90, 45), (82, 51), (74, 53), (74, 64), (80, 78), (78, 92)])
+            b.poly([(63, 37), (65, 21), (75, 32)])
+            b.poly([(68, 60), (82, 56), (85, 62), (70, 69)])
+            b.ellipse(87, 57, 5, 5)
+
+        case .cat:
+            // Дикая кошка с длинным пушистым хвостом
+            b.poly([(20, 52), (32, 45), (58, 45), (72, 40), (80, 52), (74, 62), (54, 65), (30, 64), (20, 60)])
+            b.ellipse(83, 40, 12, 11)
+            b.poly([(73, 35), (75, 21), (84, 31)])
+            b.poly([(83, 31), (92, 21), (94, 36)])
+            b.poly([(28, 48), (18, 47), (9, 38), (5, 26), (7, 15), (14, 10), (19, 15), (16, 25), (19, 34), (27, 40), (36, 46)])
+            b.leg(22, 56, 90, width: 7, lean: -2)
+            b.leg(33, 58, 90, width: 7, lean: 1)
+            b.leg(60, 58, 90, width: 7, lean: -1)
+            b.leg(70, 54, 90, width: 7, lean: 2)
 
         case .well:
             b.poly([(22, 60), (78, 60), (78, 92), (22, 92)])

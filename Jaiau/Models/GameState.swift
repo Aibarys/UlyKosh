@@ -29,6 +29,8 @@ struct JourneyRecord: Codable, Identifiable, Hashable {
     var km: Double
     var finished: Bool
     var eventStatus: [String: EventStatus]
+    /// Кто встретился на стоянках. nil у путей, ушедших в архив до появления этого поля: иначе весь архив не прочитался бы.
+    var stopNature: [String: [String]]?
 }
 
 /// Всё, что нужно сохранить между запусками. Километры не хранятся, а считаются из шагов.
@@ -71,13 +73,15 @@ struct GameState: Codable {
     var dayNotes: [String: String] = [:]
     /// Встречи дня: день → id из `Encounters`. Тексты берутся из каталога на текущем языке.
     var encounters: [String: [String]] = [:]
+    /// Звери и растения пройденных стоянок своего маршрута: id стоянки → id из `Encounters`.
+    var stopNature: [String: [String]] = [:]
     /// Поля, которые не прочитались из файла и заменены значениями по умолчанию. В файл не пишется.
     private(set) var damagedFields: [String] = []
 
     enum CodingKeys: String, CodingKey {
         case routeId, heroName = "aulName", startDate, strideMeters, healthSteps, healthDistanceKm,
              debugSteps, eventStatus, finishedAt, customRoute, healthRequested, lastNotifiedKm,
-             hourlySteps, debugHourlySteps, weatherLog, dayNotes, encounters, journalStart, startBaselineKm, finishSeen, history
+             hourlySteps, debugHourlySteps, weatherLog, dayNotes, encounters, stopNature, journalStart, startBaselineKm, finishSeen, history
     }
 
     init(routeId: String, heroName: String, startDate: Date, customRoute: CustomRoute? = nil) {
@@ -122,6 +126,7 @@ struct GameState: Codable {
         weatherLog = read(.weatherLog, [:])
         dayNotes = read(.dayNotes, [:])
         encounters = read(.encounters, [:])
+        stopNature = read(.stopNature, [:])
         damagedFields = damaged
     }
 }

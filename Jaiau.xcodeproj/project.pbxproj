@@ -46,6 +46,7 @@
 		8D6C95D66682C493DAF4F39F /* StateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954A0A0A65BC2B90750B6B1A /* StateStore.swift */; };
 		8E6D74E2FAFBA198C748D375 /* JournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68141C4DC9198016750EC75E /* JournalTests.swift */; };
 		8F4A938C6BB873317AB54CA4 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8EE66DCCEA8FA9FA79D6A4 /* WidgetSnapshot.swift */; };
+		932A71C3CC39EBCCC6D41341 /* StopNature.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAFF3479B02D57A966881EFA /* StopNature.swift */; };
 		95897A1F5DBDA808660B4E71 /* TrailNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2D20A38295F06CC16BAC4D /* TrailNotes.swift */; };
 		984ADA44D35E6371F2FED281 /* SpringRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E82FD0B6FCE50B0F94280D /* SpringRoute.swift */; };
 		994D138384ABF34F626C4472 /* Encounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A77FC64A7B4917BEBA5F93 /* Encounter.swift */; };
@@ -164,6 +165,7 @@
 		B0681947E0A1770101CF9F2C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		B50E9BAD875ABC84E004AF0E /* CalendarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarTests.swift; sourceTree = "<group>"; };
 		B7503B285AB8133679417479 /* JourneyFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyFlow.swift; sourceTree = "<group>"; };
+		BAFF3479B02D57A966881EFA /* StopNature.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopNature.swift; sourceTree = "<group>"; };
 		BE227867F7BE9D850D6832FB /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		BF2410FCD0F96E58AF1E5D2B /* AutumnRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutumnRoute.swift; sourceTree = "<group>"; };
 		C1B4F04AF38F14DAD47C8F8A /* RoutePickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePickerView.swift; sourceTree = "<group>"; };
@@ -368,6 +370,7 @@
 				5846699A22BB061D0ED7DA5F /* RoadPeople.swift */,
 				38750673E0C974136C5D8D98 /* RouteBuilder.swift */,
 				1801B7D5BDFE14C2501CEED1 /* RouteContent.swift */,
+				BAFF3479B02D57A966881EFA /* StopNature.swift */,
 			);
 			path = Geo;
 			sourceTree = "<group>";
@@ -614,6 +617,7 @@
 				984ADA44D35E6371F2FED281 /* SpringRoute.swift in Sources */,
 				8D6C95D66682C493DAF4F39F /* StateStore.swift in Sources */,
 				0D9476A57D38D9E1FEAB35C4 /* StopDetailView.swift in Sources */,
+				932A71C3CC39EBCCC6D41341 /* StopNature.swift in Sources */,
 				08304C2BB17CFB5B80D044E5 /* SummerRoute.swift in Sources */,
 				8D6C18C95C0803CB30700738 /* Theme.swift in Sources */,
 				95897A1F5DBDA808660B4E71 /* TrailNotes.swift in Sources */,

@@ -15,7 +15,7 @@ struct EncounterTests {
             for terrain in terrains {
                 for kind in Encounter.Kind.allCases {
                     let fits = Encounters.all.filter {
-                        $0.kind == kind && $0.dates.isEmpty && $0.months.contains(month) && ($0.terrains?.contains(terrain) ?? true)
+                        $0.kind == kind && $0.dates.isEmpty && $0.fits(month: month, terrain: terrain, at: GeoPoint(lat: 48, lon: 60))
                     }
                     #expect(fits.count >= 5, "\(kind) \(terrain) месяц \(month): \(fits.count)")
                 }
@@ -81,13 +81,13 @@ struct EncounterTests {
         var seen: [String: String] = [:]
         for (i, e) in Encounters.nature.enumerated() { seen[e.id] = DayKey.key(Fixtures.date(2026, 6, 1 + i % 28)) }
         seen["n-camels"] = "2026-05-01"
-        #expect(Encounters.pick(.nature, on: day, terrain: .desert, lastSeen: seen)?.id == "n-camels")
+        #expect(Encounters.pick(.nature, on: day, terrain: .desert, at: GeoPoint(lat: 44, lon: 65), lastSeen: seen)?.id == "n-camels")
     }
 
     @Test("Наурыз и Новый год встречаются в свой день, раз за праздник и снова через год")
     func holidays() {
         func road(_ date: Date, _ seen: [String: String] = [:]) -> String? {
-            Encounters.pick(.road, on: date, terrain: .steppe, lastSeen: seen)?.id
+            Encounters.pick(.road, on: date, terrain: .steppe, at: GeoPoint(lat: 51, lon: 71), lastSeen: seen)?.id
         }
         #expect(road(Fixtures.date(2026, 3, 21)) == "r-nauryz")
         #expect(road(Fixtures.date(2026, 3, 22), ["r-nauryz": "2026-03-21"]) != "r-nauryz")
@@ -207,19 +207,12 @@ struct RoadPeopleTests {
         #expect(RouteBuilder.makeRoute(custom).stops.map(\.character) == shown.stops.map(\.character))
     }
 
-    @Test("На своём маршруте нет ни аула, ни его людей")
+    @Test("На своём маршруте нет людей аула")
     func noAul() throws {
         let aul = Set(Routes.all.flatMap(\.stops).compactMap(\.character?.id))
         for (a, b) in [("Шымкент", "Жезказган"), ("Павлодар", "Алматы"), ("Актау", "Усть-Каменогорск")] {
             let (_, shown) = try route(a, b)
             #expect(shown.stops.allSatisfy { $0.character.map { !aul.contains($0.id) } ?? true })
-            for f in shown.stops.flatMap(\.fauna) {
-                // Слово «аул», но не «саксаул».
-                #expect(f.note.range(of: "(?<!\\p{L})аул", options: [.regularExpression, .caseInsensitive]) == nil, "\(f.id): \(f.note)")
-            }
-            for stop in shown.stops {
-                #expect(stop.fauna.count >= 2 && Set(stop.fauna.map(\.name)).count == stop.fauna.count, "\(stop.name) \(stop.terrain): \(stop.fauna.map(\.id))")
-            }
         }
     }
 
@@ -231,5 +224,110 @@ struct RoadPeopleTests {
             }
         }
         #expect(!TrailNotes.notes(for: .steppe, season: .winter).contains { $0.contains("Ковыль") || $0.contains("Суслик") })
+    }
+}
+
+/// Звери и растения на стоянках своего маршрута.
+@MainActor
+struct StopNatureTests {
+    private let routes = [("Павлодар", "Алматы"), ("Шымкент", "Жезказган"), ("Актау", "Усть-Каменогорск"), ("Петропавловск", "Уральск")]
+
+    private func custom(_ a: String, _ b: String) throws -> CustomRoute {
+        func place(_ ru: String) throws -> Place { try #require(PlaceStore.shared.places.first { $0.ru == ru && $0.rank <= 3 }, "нет пункта \(ru)") }
+        return try #require(RouteBuilder.build(from: place(a), to: place(b), startDate: Fixtures.autumn))
+    }
+
+    @Test("На каждой стоянке трое, и все по сезону, местности и ареалу", arguments: [1, 4, 7, 10])
+    func fitsSeasonAndRegion(_ month: Int) throws {
+        for (a, b) in routes {
+            let custom = try custom(a, b)
+            let nature = RouteBuilder.stopNature(on: custom, saved: [:], date: Fixtures.date(2026, month, 15))
+            for (i, ref) in custom.stops.enumerated() {
+                let here = nature["c\(i)"] ?? []
+                #expect(here.count == 3 && Set(here.map(\.id)).count == 3, "\(a)–\(b) \(Int(ref.km)) км \(ref.terrain): \(here.map(\.id))")
+                #expect(here.allSatisfy { $0.about != nil && $0.fits(month: month, terrain: ref.terrain, at: ref.at) })
+            }
+        }
+    }
+
+    @Test("Сырдарьинский олень не живёт под Павлодаром, фламинго не прилетает зимой")
+    func examples() throws {
+        let deer = try #require(Encounters.byId["n-tugai-deer"]), flamingo = try #require(Encounters.byId["n-flamingo"])
+        let pavlodar = GeoPoint(lat: 52.3, lon: 77), turkistan = GeoPoint(lat: 43.3, lon: 68.2), tengiz = GeoPoint(lat: 50.4, lon: 69)
+        #expect(!deer.fits(month: 7, terrain: .river, at: pavlodar))
+        #expect(deer.fits(month: 7, terrain: .river, at: turkistan))
+        #expect(flamingo.fits(month: 7, terrain: .river, at: tengiz) && !flamingo.fits(month: 1, terrain: .river, at: tengiz))
+    }
+
+    @Test("Соседние стоянки не повторяют друг друга, а длинный путь собирает десятки видов")
+    func variety() throws {
+        for (from, to) in routes {
+            let custom = try custom(from, to)
+            for month in [1, 7] {
+                let stops = RouteBuilder.makeRoute(custom, date: Fixtures.date(2026, month, 1)).stops
+                for (a, b) in zip(stops, stops.dropFirst()) {
+                    #expect(Set(a.fauna.map(\.id)).isDisjoint(with: b.fauna.map(\.id)), "\(from)–\(to), месяц \(month): \(a.name) и \(b.name)")
+                }
+            }
+        }
+        let shown = RouteBuilder.makeRoute(try custom("Павлодар", "Алматы"), date: Fixtures.date(2026, 7, 1))
+        #expect(Set(shown.stops.flatMap(\.fauna).map(\.id)).count >= 30)
+    }
+
+    @Test("Встреченное на стоянке не меняется с сезоном, впереди звери меняются, архив помнит своё")
+    func remembersArrival() async throws {
+        let dir = Fixtures.tempDirectory(), clock = TestClock(Fixtures.date(2026, 7, 1, 10))
+        let engine = GameEngine(storeDirectory: dir, clock: { clock.now })
+        await engine.load()
+        await engine.startJourney(heroName: "Путник", customRoute: try custom("Павлодар", "Алматы"))
+        engine.addDebugSteps(140_000) // 98 км: старт и две стоянки
+        let reached = engine.reachedStops
+        #expect(reached.count == 3 && engine.state?.stopNature.count == 3)
+        let ahead = engine.route.stops.last?.fauna
+
+        clock.now = Fixtures.date(2026, 12, 20, 10)
+        await engine.syncSteps()
+        #expect(Array(engine.reachedStops.prefix(3)).map(\.fauna) == reached.map(\.fauna))
+        #expect(engine.route.stops.last?.fauna != ahead)
+        #expect(engine.journalDays.last?.fauna.isEmpty == false)
+
+        let again = GameEngine(storeDirectory: dir, clock: { clock.now })
+        await again.load()
+        #expect(again.route.stops.map(\.fauna) == engine.route.stops.map(\.fauna))
+
+        let before = Array(again.reachedStops)
+        await again.startJourney(heroName: "", customRoute: try custom("Шымкент", "Туркестан"))
+        #expect(again.state?.history.first?.stopNature?.count == before.count)
+        #expect(again.state?.stopNature.count == 1)
+        clock.now = Fixtures.date(2027, 4, 1, 10)
+        let archived = again.pastSegments[0].route.stops.prefix(before.count)
+        #expect(archived.map(\.fauna) == before.map(\.fauna))
+    }
+
+    @Test("Архив и путь из сборки 7 читаются без нового поля")
+    func oldSave() async throws {
+        let clock = TestClock(Fixtures.autumn)
+        let engine = GameEngine(storeDirectory: Fixtures.tempDirectory(), clock: { clock.now })
+        await engine.load()
+        await engine.startJourney(heroName: "Путник", customRoute: try custom("Шымкент", "Туркестан"))
+        engine.addDebugSteps(80_000)
+        await engine.startJourney(heroName: "", customRoute: try custom("Павлодар", "Алматы"))
+        engine.addDebugSteps(80_000)
+
+        let state = try #require(engine.state)
+        let encoded = try JSONEncoder().encode(state)
+        var json = try #require(try JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        json["stopNature"] = nil
+        let history = try #require(json["history"] as? [[String: Any]])
+        json["history"] = history.map { record in record.filter { $0.key != "stopNature" } }
+        let dir = Fixtures.tempDirectory()
+        try JSONSerialization.data(withJSONObject: json).write(to: dir.appendingPathComponent("ulykosh-state.json"))
+
+        let updated = GameEngine(storeDirectory: dir, clock: { clock.now })
+        await updated.load()
+        #expect(updated.state?.damagedFields.isEmpty == true && updated.state?.history.count == 1)
+        #expect(updated.pastSegments[0].route.stops.allSatisfy { $0.fauna.count == 3 })
+        await updated.syncSteps()
+        #expect(updated.state?.stopNature.count == updated.reachedStops.count)
     }
 }

@@ -65,27 +65,39 @@ final class GameEngine {
     /// Текущий маршрут; до старта — великое кочевье по сезону.
     var route: Route {
         if let s = state {
-            if s.routeId == CustomRoute.routeId, let custom = s.customRoute { return customRoute(custom) }
+            if s.routeId == CustomRoute.routeId, let custom = s.customRoute { return customRoute(custom, nature: s.stopNature, date: now) }
             if let r = Routes.byId(s.routeId) { return r }
         }
         return Routes.forStart(now)
     }
 
-    @ObservationIgnored private var customCache: [CustomRoute: Route] = [:]
+    /// Готовый маршрут зависит от времени года и от того, кто уже встретился на стоянках.
+    private struct RouteKey: Hashable {
+        let custom: CustomRoute
+        let nature: [String: [String]]
+        let month: Int
+    }
+
+    @ObservationIgnored private var customCache: [RouteKey: Route] = [:]
     @ObservationIgnored private var cacheLanguage: String?
 
-    private func customRoute(_ custom: CustomRoute) -> Route {
+    private func customRoute(_ custom: CustomRoute, nature: [String: [String]], date: Date) -> Route {
+        let key = RouteKey(custom: custom, nature: nature, month: Calendar.current.component(.month, from: date))
         let language = Bundle.main.preferredLocalizations.first
         if language != cacheLanguage { customCache = [:]; cacheLanguage = language }
-        if let cached = customCache[custom] { return cached }
-        let built = RouteBuilder.makeRoute(custom)
-        customCache[custom] = built
+        if let cached = customCache[key] { return cached }
+        let built = RouteBuilder.makeRoute(custom, nature: nature, date: date)
+        // На каждой новой стоянке ключ меняется, прежние варианты больше не нужны.
+        if customCache.count > 30 { customCache = [:] }
+        customCache[key] = built
         return built
     }
 
     /// Маршрут пути из архива.
     func route(of record: JourneyRecord) -> Route {
-        if record.routeId == CustomRoute.routeId, let custom = record.customRoute { return customRoute(custom) }
+        if record.routeId == CustomRoute.routeId, let custom = record.customRoute {
+            return customRoute(custom, nature: record.stopNature ?? [:], date: record.endedAt)
+        }
         return Routes.byId(record.routeId) ?? Routes.all[0]
     }
     private var loaded = false
@@ -188,7 +200,8 @@ final class GameEngine {
             endedAt: s.finishedAt ?? now,
             km: s.finishedAt != nil ? route.totalKm : km,
             finished: s.finishedAt != nil,
-            eventStatus: s.eventStatus)
+            eventStatus: s.eventStatus,
+            stopNature: s.stopNature)
     }
 
     func markFinishSeen() {
@@ -602,30 +615,44 @@ final class GameEngine {
         if km >= route.totalKm, s.finishedAt == nil {
             s.finishedAt = now
         }
-        addEncounters(to: &s)
+        let segment = JourneySegment(id: "current", route: route, startDate: s.startDate, baselineKm: s.startBaselineKm,
+                                     endedAt: nil, capKm: route.totalKm, finishedAt: s.finishedAt, eventStatus: s.eventStatus)
+        let days = Journal.progress(of: segment, state: s, today: now, passivePerDay: Self.passiveKmPerDay)
+        addEncounters(to: &s, days: days)
+        rememberStopNature(in: &s, days: days)
         state = s
     }
 
     /// Дописывает встречи за последнюю неделю текущего пути: шаги с часов и из фона приходят с опозданием.
     /// Уже случившиеся встречи не меняются и не пропадают, даже если километры дня уточнились в меньшую сторону.
-    private func addEncounters(to s: inout GameState) {
+    private func addEncounters(to s: inout GameState, days: [Journal.SegmentDay]) {
         let route = self.route
-        let segment = JourneySegment(id: "current", route: route, startDate: s.startDate, baselineKm: s.startBaselineKm,
-                                     endedAt: nil, capKm: route.totalKm, finishedAt: s.finishedAt, eventStatus: s.eventStatus)
         var lastSeen: [String: String] = [:]
         for (key, ids) in s.encounters {
             for id in ids { lastSeen[id] = max(lastSeen[id] ?? "", key) }
         }
-        for day in Journal.progress(of: segment, state: s, today: now, passivePerDay: Self.passiveKmPerDay).suffix(7) {
+        for day in days.suffix(7) {
             let walked = Self.walkedKm(on: day.key, in: s)
             let terrain = (route.stops.first { $0.km > day.total } ?? route.stops.last)?.terrain ?? .steppe
             for kind in Encounter.Kind.allCases where walked >= kind.km {
                 guard !Journal.encounters(on: day.key, in: s).contains(where: { $0.kind == kind }),
-                      let met = Encounters.pick(kind, on: day.date, terrain: terrain, lastSeen: lastSeen) else { continue }
+                      let met = Encounters.pick(kind, on: day.date, terrain: terrain, at: route.coordinate(atKm: day.total), lastSeen: lastSeen) else { continue }
                 s.encounters[day.key, default: []].append(met.id)
                 lastSeen[met.id] = max(lastSeen[met.id] ?? "", day.key)
             }
         }
+    }
+
+    /// Запоминает, кто встретился на новых стоянках, по дню прихода: дальше запись не меняется вместе с сезоном.
+    private func rememberStopNature(in s: inout GameState, days: [Journal.SegmentDay]) {
+        guard s.routeId == CustomRoute.routeId, let custom = s.customRoute else { return }
+        var arrivals: [String: Date] = [:]
+        for day in days {
+            for stop in day.stops where s.stopNature[stop.id] == nil { arrivals[stop.id] = day.date }
+        }
+        guard !arrivals.isEmpty else { return }
+        let nature = RouteBuilder.stopNature(on: custom, saved: s.stopNature, arrivals: arrivals, date: now)
+        for id in arrivals.keys { s.stopNature[id] = nature[id, default: []].map(\.id) }
     }
 
     private func persist() {

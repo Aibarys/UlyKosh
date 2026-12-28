@@ -51,7 +51,11 @@ struct JournalDay: Identifiable, Hashable {
     /// Активный день: от 5 000 шагов или от 3,5 км пешком.
     var isActive: Bool { steps >= Journal.activeSteps || walkedKm >= 3.5 }
     var dayKm: Double { walkedKm + passiveKm }
-    var fauna: [Fauna] { stops.flatMap(\.fauna) }
+    /// Звери и растения стоянок этого дня без повторов.
+    var fauna: [Fauna] {
+        var seen: Set<String> = []
+        return stops.flatMap(\.fauna).filter { seen.insert($0.name).inserted }
+    }
     var people: [Character] { stops.compactMap(\.character) }
 
     /// Самый шаговый час дня.

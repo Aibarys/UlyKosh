@@ -21,28 +21,50 @@ struct Encounter: Identifiable, Hashable {
     let months: Set<Int>
     /// nil — в любой местности.
     let terrains: Set<Terrain>?
+    /// Ареал: достаточно попасть в одну из областей. Пусто — по всему Казахстану.
+    var areas: [GeoArea] = []
     /// Праздничные дни в виде месяц × 100 + день. Такая встреча бывает только в эти дни, зато первой в очереди.
     var dates: Set<Int> = []
     let title: String
+    /// Что случилось при встрече.
     let text: String
+    /// Чем интересен вид. Есть только у зверей, птиц, рыб и растений, у явлений природы нет.
+    var about: String? = nil
+
+    func fits(month: Int, terrain: Terrain, at point: GeoPoint) -> Bool {
+        months.contains(month) && (terrains?.contains(terrain) ?? true) && (areas.isEmpty || areas.contains { $0.contains(point) })
+    }
 
     /// Природная встреча как запись коллекции «Природа».
     var fauna: Fauna? {
-        kind == .nature ? Fauna(id: id, name: title, icon: icon, note: text) : nil
+        kind == .nature ? Fauna(id: id, name: title, icon: icon, note: [text, about].compactMap { $0 }.joined(separator: "\n\n")) : nil
     }
+
+    /// Вид как обитатель стоянки: вместо случая в пути короткая справка.
+    var stopFauna: Fauna? {
+        about.map { Fauna(id: id, name: title, icon: icon, note: $0) }
+    }
+}
+
+/// Прямоугольная область на карте в градусах.
+struct GeoArea: Hashable {
+    let lat: ClosedRange<Double>
+    let lon: ClosedRange<Double>
+
+    func contains(_ p: GeoPoint) -> Bool { lat.contains(p.lat) && lon.contains(p.lon) }
 }
 
 enum Encounters {
     static let all: [Encounter] = nature + road
     static let byId: [String: Encounter] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
-    /// Встреча для этого дня и местности. Сначала то, чего путник ещё не видел, потом то, что было давнее всего.
+    /// Встреча для этого дня, местности и места на карте. Сначала то, чего путник ещё не видел, потом то, что было давнее всего.
     /// - Parameter lastSeen: id встречи → ключ последнего дня, когда она была.
-    static func pick(_ kind: Encounter.Kind, on date: Date, terrain: Terrain, lastSeen: [String: String]) -> Encounter? {
+    static func pick(_ kind: Encounter.Kind, on date: Date, terrain: Terrain, at point: GeoPoint, lastSeen: [String: String]) -> Encounter? {
         let c = Calendar.current.dateComponents([.month, .day], from: date)
         let month = c.month ?? 1, monthDay = month * 100 + (c.day ?? 1)
         let pool = (kind == .nature ? nature : road).filter {
-            $0.months.contains(month) && ($0.terrains?.contains(terrain) ?? true) && ($0.dates.isEmpty || $0.dates.contains(monthDay))
+            $0.fits(month: month, terrain: terrain, at: point) && ($0.dates.isEmpty || $0.dates.contains(monthDay))
         }
         let key = DayKey.key(date)
         func weight(_ e: Encounter) -> UInt64 { StableHash.value("\(key)|\(e.id)") }

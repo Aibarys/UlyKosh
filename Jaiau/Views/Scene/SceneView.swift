@@ -199,8 +199,9 @@ struct SceneView: View {
         case .ram, .saiga, .gazelle, .boar, .wolf: return 20
         case .eagle: return 26
         case .sheep, .dog, .crane: return 18
+        case .cat: return 17
         case .fox: return 15
-        case .hare, .marmot, .bird, .tortoise, .hedgehog: return 12
+        case .hare, .marmot, .beaver, .squirrel, .bird, .tortoise, .hedgehog: return 12
         default: return nil
         }
     }

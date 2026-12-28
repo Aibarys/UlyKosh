@@ -54,50 +54,6 @@ final class TerrainClassifier: @unchecked Sendable {
     }
 }
 
-/// Звери и растения для своих маршрутов, собранные из великих кочевий.
-enum FaunaPools {
-    private static let byTerrain: [Terrain: [Fauna]] = {
-        var result: [Terrain: [Fauna]] = [:]
-        for route in Routes.all {
-            for stop in route.stops {
-                var list = result[stop.terrain] ?? []
-                for f in stop.fauna where !list.contains(where: { $0.name == f.name }) { list.append(f) }
-                result[stop.terrain] = list
-            }
-        }
-        return result
-    }()
-
-    static func pick(for terrain: Terrain, seed: Int) -> [Fauna] {
-        let sources: [Terrain]
-        switch terrain {
-        case .steppe: sources = [.pasture, .desert]
-        case .town: sources = [.mausoleum, .river]
-        case .river: sources = [.river, .ford]
-        default: sources = [terrain]
-        }
-        let pool = sources.flatMap { byTerrain[$0] ?? [] }
-        guard !pool.isEmpty else { return [] }
-        let start = abs(seed) % pool.count
-        // Шаг разводит соседей по списку. Он не должен делить размер списка, иначе круг замкнётся раньше и звери повторятся.
-        let step = [7, 5, 3].first { pool.count % $0 != 0 } ?? 1
-        var result: [Fauna] = []
-        for i in 0..<pool.count where result.count < 3 {
-            let f = pool[(start + i * step) % pool.count]
-            if fitsWalker(f), !result.contains(where: { $0.name == f.name }) { result.append(f) }
-        }
-        return result
-    }
-
-    /// Записи великих кочевий, где речь об ауле, юртах или его людях. Одинокому путнику они не подходят.
-    private static let aulOnly: Set<String> = [
-        "pheasant-winter", "fox-kystau", "camel-bazaar", "lambs", "boar", "marmot", "horses", "horses-summer", "gopher",
-        "eagle-toi", "demoiselle-autumn", "wolf-betpak", "dog-turkistan", "pheasant-kystau", "boar-kystau"
-    ]
-
-    static func fitsWalker(_ fauna: Fauna) -> Bool { !aulOnly.contains(fauna.id) }
-}
-
 /// Испытания пешего пути.
 struct EventTemplate {
     let id: String

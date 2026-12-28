@@ -145,28 +145,32 @@ enum RouteBuilder {
 
     // MARK: - Превращение в маршрут для показа
 
-    static func makeRoute(_ custom: CustomRoute, places: PlaceStore = .shared) -> Route {
+    /// - Parameters:
+    ///   - nature: виды, уже встреченные на пройденных стоянках: id стоянки → id из `Encounters`.
+    ///   - date: для какого времени года подбирать зверей на остальных стоянках.
+    static func makeRoute(_ custom: CustomRoute, nature: [String: [String]] = [:], date: Date = .now, places: PlaceStore = .shared) -> Route {
         let from = places.resolve(id: custom.fromId, near: custom.stops.first?.at ?? custom.path.points.first ?? GeoPoint(lat: 0, lon: 0))
         let to = places.resolve(id: custom.toId, near: custom.stops.last?.at ?? custom.path.points.last ?? GeoPoint(lat: 0, lon: 0))
         let landmarkMap = Dictionary(landmarks.map { ($0.key, $0.stop) }, uniquingKeysWith: { a, _ in a })
 
         // Заметки о дороге у своих маршрутов зависят от времени года, их подбирает движок через TrailNotes.
         let people = people(on: custom, places: places)
+        let fauna = stopNature(on: custom, saved: nature, date: date, places: places).mapValues { $0.compactMap(\.stopFauna) }
         var stops: [Stop] = []
         for (i, ref) in custom.stops.enumerated() {
-            let id = "c\(i)"
+            let id = stopId(i)
             switch ref.kind {
             case .landmark:
                 if let key = ref.landmarkKey, let base = landmarkMap[key] {
                     stops.append(Stop(id: id, name: base.name, subtitle: base.subtitle, km: ref.km, coordinate: ref.at,
                                       region: base.region, terrain: base.terrain, trailNotes: [],
-                                      legend: base.legend, fauna: base.fauna.filter(FaunaPools.fitsWalker), character: people[i], labelRank: 1))
+                                      legend: base.legend, fauna: fauna[id] ?? [], character: people[i], labelRank: 1))
                 }
             case .place:
                 guard let place = places.resolve(id: ref.placeId, near: ref.at) else { continue }
                 stops.append(Stop(id: id, name: place.name, subtitle: subtitle(for: place), km: ref.km, coordinate: ref.at,
                                   region: place.regionName, terrain: ref.terrain, trailNotes: [],
-                                  legend: legend(for: place, terrain: ref.terrain), fauna: FaunaPools.pick(for: ref.terrain, seed: place.id),
+                                  legend: legend(for: place, terrain: ref.terrain), fauna: fauna[id] ?? [],
                                   character: people[i],
                                   labelRank: (i == 0 || i == custom.stops.count - 1 || place.rank <= 2) ? 1 : (place.rank == 3 ? 2 : 3)))
             case .steppe:
@@ -174,7 +178,7 @@ enum RouteBuilder {
                                   region: places.nearest(to: ref.at, maxRank: 3)?.regionName ?? "",
                                   terrain: ref.terrain, trailNotes: [],
                                   legend: L("Здесь нет ни села, ни колодца, только степь до горизонта. Путник ночует у дороги, кипятит чай на горелке и считает звёзды."),
-                                  fauna: FaunaPools.pick(for: ref.terrain, seed: Int(ref.km)), character: people[i], labelRank: 9))
+                                  fauna: fauna[id] ?? [], character: people[i], labelRank: 9))
             }
         }
 
@@ -197,19 +201,38 @@ enum RouteBuilder {
         )
     }
 
+    private static func stopId(_ index: Int) -> String { "c\(index)" }
+
+    /// Постоянный ключ стоянки: id населённого пункта, ключ знакового места или километр.
+    private static func seatKey(_ ref: CustomRoute.StopRef, places: PlaceStore) -> String {
+        switch ref.kind {
+        case .landmark: return ref.landmarkKey ?? "\(Int(ref.km))"
+        case .place: return "\(places.resolve(id: ref.placeId, near: ref.at)?.id ?? Int(ref.km))"
+        case .steppe: return "\(Int(ref.km))"
+        }
+    }
+
+    /// Звери и растения всех стоянок по их id.
+    /// - Parameter arrivals: дни прихода на стоянки, которых ещё нет в `saved`.
+    static func stopNature(on custom: CustomRoute, saved: [String: [String]], arrivals: [String: Date] = [:], date: Date,
+                           places: PlaceStore = .shared) -> [String: [Encounter]] {
+        let seats = custom.stops.enumerated().map { i, ref in
+            StopNature.Seat(key: seatKey(ref, places: places), terrain: ref.terrain, point: ref.at,
+                            date: arrivals[stopId(i)] ?? date, saved: saved[stopId(i)])
+        }
+        return Dictionary(uniqueKeysWithValues: StopNature.assign(to: seats).enumerated().map { (stopId($0), $1) })
+    }
+
     /// Кто встречает путника на каждой стоянке. В начале пути никого: оттуда он только выходит.
     private static func people(on custom: CustomRoute, places: PlaceStore) -> [Character?] {
         let seats = custom.stops.dropFirst().map { ref -> RoadPeople.Seat in
+            let spot: RoadPerson.Spot
             switch ref.kind {
-            case .landmark:
-                let isOld = ref.terrain == .ruins || ref.terrain == .mausoleum
-                return .init(key: ref.landmarkKey ?? "\(Int(ref.km))", spot: isOld ? .heritage : .camp, terrain: ref.terrain)
-            case .place:
-                let place = places.resolve(id: ref.placeId, near: ref.at)
-                return .init(key: "\(place?.id ?? Int(ref.km))", spot: (place?.rank ?? 9) <= 2 ? .city : .village, terrain: ref.terrain)
-            case .steppe:
-                return .init(key: "\(Int(ref.km))", spot: .camp, terrain: ref.terrain)
+            case .landmark: spot = ref.terrain == .ruins || ref.terrain == .mausoleum ? .heritage : .camp
+            case .place: spot = (places.resolve(id: ref.placeId, near: ref.at)?.rank ?? 9) <= 2 ? .city : .village
+            case .steppe: spot = .camp
             }
+            return .init(key: seatKey(ref, places: places), spot: spot, terrain: ref.terrain)
         }
         return [nil] + RoadPeople.assign(to: seats)
     }
