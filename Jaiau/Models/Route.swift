@@ -1,6 +1,6 @@
 import Foundation
 
-/// Представитель степной фауны или флоры, которого аул встречает на отрезке пути.
+/// Представитель степной фауны или флоры, которого можно встретить на отрезке пути.
 struct Fauna: Identifiable, Codable, Hashable {
     let id: String
     let name: String
@@ -8,7 +8,7 @@ struct Fauna: Identifiable, Codable, Hashable {
     let note: String
 }
 
-/// Человек, который присоединяется к аулу на стоянке.
+/// Человек, который встречает путника на стоянке.
 struct Character: Identifiable, Codable, Hashable {
     let id: String
     let name: String
@@ -32,7 +32,7 @@ struct Stop: Identifiable, Codable, Hashable {
     let coordinate: GeoPoint
     let region: String
     let terrain: Terrain
-    /// Короткие фразы о том, как аул идёт к этой стоянке. Показываются на главном экране.
+    /// Короткие фразы о дороге к этой стоянке для главного экрана. У своих маршрутов пусто: там фразы берутся из `TrailNotes`.
     let trailNotes: [String]
     let legend: String
     let fauna: [Fauna]

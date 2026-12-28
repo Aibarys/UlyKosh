@@ -15,7 +15,8 @@ struct HomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
-                    SceneView(terrain: engine.sceneTerrain, atmosphere: atmosphere)
+                    SceneView(terrain: engine.sceneTerrain,
+                              companion: engine.encountersToday.first { $0.kind == .nature }?.icon, atmosphere: atmosphere)
                         .frame(height: geo.size.height * 0.52)
                         .id(engine.sceneTerrain)
                         .transition(.opacity)
@@ -76,8 +77,12 @@ struct HomeView: View {
                         }
                         .font(.system(size: 12))
                         .foregroundStyle(Color.ash)
-                        .padding(.top, 22)
-                        .padding(.bottom, 20)
+                        .padding(.top, 18)
+
+                        EncountersPanel(encounters: engine.encountersToday, kmToNext: engine.kmToNextEncounter)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 16)
+                            .padding(.bottom, 20)
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -144,6 +149,54 @@ struct WeatherLine: View {
                 EmptyView()
             }
         }
+    }
+}
+
+/// Встречи сегодняшнего дня и сколько пройти до следующей.
+struct EncountersPanel: View {
+    let encounters: [Encounter]
+    let kmToNext: Double?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(encounters) { EncounterRow(encounter: $0) }
+            if let kmToNext {
+                let km = Fmt.km(max(0.1, kmToNext))
+                HStack(spacing: 12) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.gold.opacity(0.7))
+                        .frame(width: 28)
+                    Text(encounters.isEmpty ? "До встречи дня \(km) км" : "Следующая встреча через \(km) км")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Color.ash)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+        .animation(.easeOut(duration: 0.4), value: encounters)
+    }
+}
+
+/// Одна встреча: рисунок, название и что произошло.
+struct EncounterRow: View {
+    let encounter: Encounter
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            PictogramView(kind: encounter.icon, size: 24).frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(encounter.title)
+                    .font(.display(17, weight: .regular))
+                    .foregroundStyle(Color.parchment)
+                Text(encounter.text)
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.ash)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

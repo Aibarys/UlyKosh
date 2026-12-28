@@ -160,6 +160,7 @@ final class GameEngine {
             fresh.debugHourlySteps = previous.debugHourlySteps
             fresh.weatherLog = previous.weatherLog
             fresh.dayNotes = previous.dayNotes
+            fresh.encounters = previous.encounters
             fresh.history = previous.history
             if let record = archiveRecord(of: previous) { fresh.history.append(record) }
             // Шаги, сделанные сегодня до старта, остаются прежнему пути: новый начинается с нуля.
@@ -499,7 +500,7 @@ final class GameEngine {
     var regionName: String { targetStop.region }
 
     var trailNote: String {
-        let notes = targetStop.trailNotes
+        let notes = route.isCustom ? TrailNotes.notes(for: targetStop.terrain, season: .current(now)) : targetStop.trailNotes
         guard !notes.isEmpty else { return "" }
         return notes[(dayNumber + reachedStops.count) % notes.count]
     }
@@ -507,12 +508,15 @@ final class GameEngine {
     /// Погода активного испытания; реальная погода подмешивается на экране.
     var eventWeather: SceneWeather? { activeEvent?.event.weather }
 
-    /// Кого путник встретил сегодня: выбирается детерминированно по дате из фауны ближайшей стоянки.
-    var encounterOfTheDay: Fauna? {
-        let pool = (nextStop ?? currentStop).fauna
-        guard !pool.isEmpty else { return nil }
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: now) ?? 0
-        return pool[day % pool.count]
+    /// Кого и что путник встретил сегодня: природа, потом дорога.
+    var encountersToday: [Encounter] {
+        state.map { Journal.encounters(on: DayKey.key(now), in: $0) } ?? []
+    }
+
+    /// Сколько ещё пройти сегодня до следующей встречи; nil — все встречи дня уже были.
+    var kmToNextEncounter: Double? {
+        let met = Set(encountersToday.map(\.kind))
+        return Encounter.Kind.allCases.first { !met.contains($0) }.map { max(0, $0.km - kmToday) }
     }
 
     // MARK: - Внутреннее
@@ -561,6 +565,13 @@ final class GameEngine {
             }
         }
 
+        // Одно уведомление в день, о встрече на дороге. Зверя путник замечает молча, прошлые дни дописываются тоже молча.
+        let today = DayKey.key(now)
+        let known = Set(old.encounters[today] ?? [])
+        if let met = Journal.encounters(on: today, in: new).first(where: { $0.kind == .road && !known.contains($0.id) }) {
+            notify("encounter-\(today)", String(localized: "Встреча в пути: \(met.title)"), met.text)
+        }
+
         if old.finishedAt == nil, new.finishedAt != nil {
             notify("finish", String(localized: "Путь пройден!"), route.outro)
         }
@@ -591,7 +602,30 @@ final class GameEngine {
         if km >= route.totalKm, s.finishedAt == nil {
             s.finishedAt = now
         }
+        addEncounters(to: &s)
         state = s
+    }
+
+    /// Дописывает встречи за последнюю неделю текущего пути: шаги с часов и из фона приходят с опозданием.
+    /// Уже случившиеся встречи не меняются и не пропадают, даже если километры дня уточнились в меньшую сторону.
+    private func addEncounters(to s: inout GameState) {
+        let route = self.route
+        let segment = JourneySegment(id: "current", route: route, startDate: s.startDate, baselineKm: s.startBaselineKm,
+                                     endedAt: nil, capKm: route.totalKm, finishedAt: s.finishedAt, eventStatus: s.eventStatus)
+        var lastSeen: [String: String] = [:]
+        for (key, ids) in s.encounters {
+            for id in ids { lastSeen[id] = max(lastSeen[id] ?? "", key) }
+        }
+        for day in Journal.progress(of: segment, state: s, today: now, passivePerDay: Self.passiveKmPerDay).suffix(7) {
+            let walked = Self.walkedKm(on: day.key, in: s)
+            let terrain = (route.stops.first { $0.km > day.total } ?? route.stops.last)?.terrain ?? .steppe
+            for kind in Encounter.Kind.allCases where walked >= kind.km {
+                guard !Journal.encounters(on: day.key, in: s).contains(where: { $0.kind == kind }),
+                      let met = Encounters.pick(kind, on: day.date, terrain: terrain, lastSeen: lastSeen) else { continue }
+                s.encounters[day.key, default: []].append(met.id)
+                lastSeen[met.id] = max(lastSeen[met.id] ?? "", day.key)
+            }
+        }
     }
 
     private func persist() {

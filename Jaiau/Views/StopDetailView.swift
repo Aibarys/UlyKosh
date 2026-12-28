@@ -54,7 +54,7 @@ struct StopDetailView: View {
 
                         if let person = stop.character {
                             VStack(alignment: .leading, spacing: 14) {
-                                SectionTitle(text: String(localized: "К аулу присоединяется"))
+                                SectionTitle(text: String(localized: "Здесь вас встречает"))
                                 CharacterCard(character: person)
                             }
                             .padding(.top, 8)

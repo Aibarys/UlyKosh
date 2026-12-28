@@ -59,6 +59,12 @@ struct DayDetailView: View {
             if let hourly = day.hourly, hourly.contains(where: { $0 > 0 }) {
                 hourlyChart(hourly)
             }
+            if !day.encounters.isEmpty {
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(text: day.encounters.count == 1 ? String(localized: "Встреча дня") : String(localized: "Встречи дня"))
+                    ForEach(day.encounters) { EncounterRow(encounter: $0) }
+                }
+            }
             if day.hasEvents { events(day) }
             if !day.fauna.isEmpty { fauna(day) }
             noteEditor
@@ -206,7 +212,7 @@ struct DayDetailView: View {
 
     private func fauna(_ day: JournalDay) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle(text: String(localized: "Встречи в природе"))
+            SectionTitle(text: String(localized: "Природа стоянки"))
             ForEach(day.fauna) { f in
                 HStack(alignment: .top, spacing: 12) {
                     PictogramView(kind: f.icon, size: 24).frame(width: 28)

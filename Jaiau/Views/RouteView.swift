@@ -171,7 +171,7 @@ struct StopRow: View {
                     .foregroundStyle(Color.ash)
                 Text(state == .upcoming
                      ? "\(Fmt.km(stop.km)) км · ещё \(Fmt.km(kmAway)) км"
-                     : (state == .current ? "\(Fmt.km(stop.km)) км · аул здесь" : "\(Fmt.km(stop.km)) км · пройдено"))
+                     : (state == .current ? "\(Fmt.km(stop.km)) км · вы здесь" : "\(Fmt.km(stop.km)) км · пройдено"))
                     .font(.system(size: 12))
                     .foregroundStyle(state == .upcoming ? Color.ash.opacity(0.7) : Color.gold)
                     .padding(.top, 2)

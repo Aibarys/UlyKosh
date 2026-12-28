@@ -150,6 +150,8 @@ enum RouteBuilder {
         let to = places.resolve(id: custom.toId, near: custom.stops.last?.at ?? custom.path.points.last ?? GeoPoint(lat: 0, lon: 0))
         let landmarkMap = Dictionary(landmarks.map { ($0.key, $0.stop) }, uniquingKeysWith: { a, _ in a })
 
+        // Заметки о дороге у своих маршрутов зависят от времени года, их подбирает движок через TrailNotes.
+        let people = people(on: custom, places: places)
         var stops: [Stop] = []
         for (i, ref) in custom.stops.enumerated() {
             let id = "c\(i)"
@@ -157,22 +159,22 @@ enum RouteBuilder {
             case .landmark:
                 if let key = ref.landmarkKey, let base = landmarkMap[key] {
                     stops.append(Stop(id: id, name: base.name, subtitle: base.subtitle, km: ref.km, coordinate: ref.at,
-                                      region: base.region, terrain: base.terrain, trailNotes: base.trailNotes,
-                                      legend: base.legend, fauna: base.fauna, character: base.character, labelRank: 1))
+                                      region: base.region, terrain: base.terrain, trailNotes: [],
+                                      legend: base.legend, fauna: base.fauna.filter(FaunaPools.fitsWalker), character: people[i], labelRank: 1))
                 }
             case .place:
                 guard let place = places.resolve(id: ref.placeId, near: ref.at) else { continue }
                 stops.append(Stop(id: id, name: place.name, subtitle: subtitle(for: place), km: ref.km, coordinate: ref.at,
-                                  region: place.regionName, terrain: ref.terrain, trailNotes: TrailNotes.notes(for: ref.terrain),
+                                  region: place.regionName, terrain: ref.terrain, trailNotes: [],
                                   legend: legend(for: place, terrain: ref.terrain), fauna: FaunaPools.pick(for: ref.terrain, seed: place.id),
-                                  character: nil,
+                                  character: people[i],
                                   labelRank: (i == 0 || i == custom.stops.count - 1 || place.rank <= 2) ? 1 : (place.rank == 3 ? 2 : 3)))
             case .steppe:
                 stops.append(Stop(id: id, name: L("Стоянка в степи"), subtitle: L("Ночлег у дороги"), km: ref.km, coordinate: ref.at,
                                   region: places.nearest(to: ref.at, maxRank: 3)?.regionName ?? "",
-                                  terrain: ref.terrain, trailNotes: TrailNotes.notes(for: ref.terrain),
+                                  terrain: ref.terrain, trailNotes: [],
                                   legend: L("Здесь нет ни села, ни колодца, только степь до горизонта. Путник ночует у дороги, кипятит чай на горелке и считает звёзды."),
-                                  fauna: FaunaPools.pick(for: ref.terrain, seed: Int(ref.km)), character: nil, labelRank: 9))
+                                  fauna: FaunaPools.pick(for: ref.terrain, seed: Int(ref.km)), character: people[i], labelRank: 9))
             }
         }
 
@@ -193,6 +195,23 @@ enum RouteBuilder {
             events: events,
             path: custom.path
         )
+    }
+
+    /// Кто встречает путника на каждой стоянке. В начале пути никого: оттуда он только выходит.
+    private static func people(on custom: CustomRoute, places: PlaceStore) -> [Character?] {
+        let seats = custom.stops.dropFirst().map { ref -> RoadPeople.Seat in
+            switch ref.kind {
+            case .landmark:
+                let isOld = ref.terrain == .ruins || ref.terrain == .mausoleum
+                return .init(key: ref.landmarkKey ?? "\(Int(ref.km))", spot: isOld ? .heritage : .camp, terrain: ref.terrain)
+            case .place:
+                let place = places.resolve(id: ref.placeId, near: ref.at)
+                return .init(key: "\(place?.id ?? Int(ref.km))", spot: (place?.rank ?? 9) <= 2 ? .city : .village, terrain: ref.terrain)
+            case .steppe:
+                return .init(key: "\(Int(ref.km))", spot: .camp, terrain: ref.terrain)
+            }
+        }
+        return [nil] + RoadPeople.assign(to: seats)
     }
 
     private static func subtitle(for place: Place) -> String {

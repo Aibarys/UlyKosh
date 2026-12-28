@@ -23,6 +23,9 @@ open Jaiau.xcodeproj
 ## Структура
 
 - `Jaiau/Data/SpringRoute.swift` — контент маршрута: стоянки, фауна, персонажи, испытания.
+- `Jaiau/Models/Encounter.swift`, `Jaiau/Data/EncounterTexts.swift` — встречи дня: природа открывается на первом километре дня, дорога на третьем. Подбираются по месяцу и местности, без повторов, пока есть новые.
+- `Jaiau/Geo/RoadPeople.swift`, `Jaiau/Data/RoadPeopleTexts.swift` — люди на стоянках своих маршрутов.
+- `Jaiau/Data/TrailNotes.swift` — фразы о дороге для главного экрана, по местности и времени года.
 - `Jaiau/Services/GameEngine.swift` — игровая логика: шаги → км, стадо, события, стоянки.
 - `Jaiau/Services/HealthKitStepSource.swift` — шаги и расстояние по часам. Берутся общие итоги «Здоровья», без разделения по приложениям и устройствам: повторы убирает само «Здоровье».
 - `Jaiau/Services/StateStore.swift` — сохранение, резервная копия `ulykosh-state.backup.json` и отложенные повреждённые файлы.

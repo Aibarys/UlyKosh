@@ -528,6 +528,12 @@ private struct DayCard: View {
                 }
             }
 
+            if !day.encounters.isEmpty {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(day.encounters) { EventLine(icon: $0.icon, text: $0.title) }
+                }
+            }
+
             if let note = day.note {
                 Text(note)
                     .font(.system(size: 13))
@@ -701,19 +707,21 @@ private struct TimelineRow<Content: View, Trailing: View>: View {
 
 // MARK: - Природа
 
-/// Коллекция зверей и растений маршрута: встреченные открыты, остальные ждут впереди.
+/// Коллекция зверей и растений: встречи дня за весь дневник и природа стоянок маршрута. Встреченные открыты, остальные ждут впереди.
 private struct NatureCollection: View {
     @Environment(GameEngine.self) private var engine
     let days: [JournalDay]
     @State private var selected: Fauna?
 
     var body: some View {
-        let all = uniqueFauna(engine.route.stops.flatMap(\.fauna))
-        let seen = Set(engine.seenFauna.map(\.name))
+        let met = days.flatMap(\.encounters).compactMap(\.fauna)
+        let all = uniqueFauna(met + engine.route.stops.flatMap(\.fauna))
+        let seen = Set((met + engine.seenFauna).map(\.name))
         // Открытые плюс несколько закрытых впереди, чтобы на длинном пути сетка не растягивалась.
         let ahead = all.filter { !seen.contains($0.name) }
         let shown = all.filter { seen.contains($0.name) } + ahead.prefix(6)
-        let dayOf = Dictionary(days.flatMap { day in day.fauna.map { ($0.name, day) } }, uniquingKeysWith: { _, b in b })
+        let dayOf = Dictionary(days.flatMap { day in (day.fauna + day.encounters.compactMap(\.fauna)).map { ($0.name, day) } },
+                               uniquingKeysWith: { _, b in b })
         VStack(alignment: .leading, spacing: 14) {
             Text("Встречено \(seen.count) из \(all.count)")
                 .font(.system(size: 13))
@@ -787,28 +795,40 @@ private struct NatureCollection: View {
 
 // MARK: - Встречи
 
+/// Все, кого путник встретил за время дневника: люди на стоянках и случаи на дороге, от новых к старым.
 private struct PeopleList: View {
-    @Environment(GameEngine.self) private var engine
     let days: [JournalDay]
 
     var body: some View {
-        let dayOf = Dictionary(days.flatMap { day in day.stops.map { ($0.id, day) } }, uniquingKeysWith: { a, _ in a })
-        VStack(alignment: .leading, spacing: 16) {
-            if engine.metPeople.isEmpty {
-                Text("Пока никого. Люди, которых путник встретит на стоянках, появятся здесь.")
+        let met = days.filter { day in !day.people.isEmpty || day.encounters.contains { $0.kind == .road } }
+        LazyVStack(alignment: .leading, spacing: 16) {
+            if met.isEmpty {
+                Text("Пока никого. Люди, которых путник встретит на дороге и на стоянках, появятся здесь.")
                     .font(.system(size: 13))
                     .foregroundStyle(Color.ash)
             }
-            ForEach(engine.reachedStops.filter { $0.character != nil }.reversed()) { stop in
-                VStack(alignment: .leading, spacing: 8) {
-                    Text([stop.name, dayOf[stop.id].map { String(localized: "день \($0.number)") }].compactMap { $0 }.joined(separator: " · "))
-                        .font(.system(size: 11))
-                        .foregroundStyle(Color.gold.opacity(0.8))
-                    if let person = stop.character { CharacterCard(character: person) }
+            ForEach(met) { day in
+                ForEach(day.encounters.filter { $0.kind == .road }) { encounter in
+                    card(String(localized: "На дороге · день \(day.number)")) { EncounterRow(encounter: encounter) }
                 }
-                .panel()
+                ForEach(day.stops.filter { $0.character != nil }.reversed()) { stop in
+                    card(String(localized: "\(stop.name) · день \(day.number)")) {
+                        if let person = stop.character { CharacterCard(character: person) }
+                    }
+                }
             }
         }
+    }
+
+    private func card(_ caption: String, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(caption)
+                .font(.system(size: 11))
+                .foregroundStyle(Color.gold.opacity(0.8))
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
     }
 }
 

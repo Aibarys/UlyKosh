@@ -32,7 +32,7 @@ struct JaiauWidget: Widget {
                 .containerBackground(for: .widget) { Color.night }
         }
         .configurationDisplayName("Километры дня")
-        .description("Сколько аул прошёл сегодня и к какой стоянке идёт.")
+        .description("Сколько путник прошёл сегодня и к какой стоянке идёт.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

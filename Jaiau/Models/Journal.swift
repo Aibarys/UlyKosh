@@ -44,6 +44,8 @@ struct JournalDay: Identifiable, Hashable {
     let finishedRoutes: [String]
     let weather: WeatherNote?
     let note: String?
+    /// Встречи дня: природа, потом дорога.
+    let encounters: [Encounter]
     let isToday: Bool
 
     /// Активный день: от 5 000 шагов или от 3,5 км пешком.
@@ -90,8 +92,15 @@ struct JourneySummary: Identifiable {
     let stops: [Stop]
     let fauna: [Fauna]
     let people: [Character]
+    let encounters: [Encounter]
     let completedEvents: [RouteEvent]
     let bestDayKm: Double
+
+    /// Все встречи пути: звери и растения без повторов, люди на стоянках и случаи на дороге.
+    var meetings: Int {
+        let nature = Set(fauna.map(\.name)).union(encounters.filter { $0.kind == .nature }.map(\.title))
+        return nature.count + people.count + encounters.filter { $0.kind == .road }.count
+    }
 }
 
 enum Journal {
@@ -103,6 +112,11 @@ enum Journal {
         if let km = s.healthDistanceKm[key], km > 0 { health = km }
         else { health = Double(s.healthSteps[key] ?? 0) * s.strideMeters / 1000 }
         return health + Double(s.debugSteps[key] ?? 0) * s.strideMeters / 1000
+    }
+
+    /// Встречи дня. Встреча, которой нет в каталоге (сохранение из более новой версии), пропускается.
+    static func encounters(on key: String, in s: GameState) -> [Encounter] {
+        (s.encounters[key] ?? []).compactMap { Encounters.byId[$0] }
     }
 
     /// Ход одного пути по дням: сколько пройдено к концу дня и какие стоянки достигнуты.
@@ -185,7 +199,8 @@ enum Journal {
                 stops: parts.flatMap(\.1.stops),
                 eventsStarted: started, eventsCompleted: completed, eventsFailed: failed,
                 finishedRoutes: finishedRoutes,
-                weather: s.weatherLog[key], note: s.dayNotes[key], isToday: i == count - 1))
+                weather: s.weatherLog[key], note: s.dayNotes[key],
+                encounters: encounters(on: key, in: s), isToday: i == count - 1))
         }
         return result.reversed()
     }
@@ -207,6 +222,7 @@ enum Journal {
             stops: stops,
             fauna: fauna,
             people: stops.compactMap(\.character),
+            encounters: days.flatMap { encounters(on: $0.key, in: s) },
             completedEvents: completed,
             bestDayKm: days.map(\.walked).max() ?? 0)
     }

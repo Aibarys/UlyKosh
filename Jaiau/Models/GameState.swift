@@ -69,13 +69,15 @@ struct GameState: Codable {
     var weatherLog: [String: WeatherNote] = [:]
     /// Заметки пользователя по дням.
     var dayNotes: [String: String] = [:]
+    /// Встречи дня: день → id из `Encounters`. Тексты берутся из каталога на текущем языке.
+    var encounters: [String: [String]] = [:]
     /// Поля, которые не прочитались из файла и заменены значениями по умолчанию. В файл не пишется.
     private(set) var damagedFields: [String] = []
 
     enum CodingKeys: String, CodingKey {
         case routeId, heroName = "aulName", startDate, strideMeters, healthSteps, healthDistanceKm,
              debugSteps, eventStatus, finishedAt, customRoute, healthRequested, lastNotifiedKm,
-             hourlySteps, debugHourlySteps, weatherLog, dayNotes, journalStart, startBaselineKm, finishSeen, history
+             hourlySteps, debugHourlySteps, weatherLog, dayNotes, encounters, journalStart, startBaselineKm, finishSeen, history
     }
 
     init(routeId: String, heroName: String, startDate: Date, customRoute: CustomRoute? = nil) {
@@ -119,6 +121,7 @@ struct GameState: Codable {
         debugHourlySteps = read(.debugHourlySteps, [:])
         weatherLog = read(.weatherLog, [:])
         dayNotes = read(.dayNotes, [:])
+        encounters = read(.encounters, [:])
         damagedFields = damaged
     }
 }
@@ -134,4 +137,5 @@ enum DayKey {
     }()
 
     static func key(_ date: Date) -> String { formatter.string(from: date) }
+    static func date(_ key: String) -> Date? { formatter.date(from: key) }
 }

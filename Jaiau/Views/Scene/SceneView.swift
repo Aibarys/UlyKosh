@@ -25,6 +25,8 @@ struct SceneView: View {
     var season: Season = .current()
     var weather: SceneWeather = .clear
     var showCaravan = true
+    /// Кого путник встретил сегодня: стоит поодаль за его спиной, а орёл парит. Неживое на сцене не показывается.
+    var companion: Pictogram? = nil
     /// Подробная погода (реальная из WeatherKit). Если не задана, берётся погода испытания.
     var atmosphere: Atmosphere? = nil
 
@@ -81,11 +83,11 @@ struct SceneView: View {
 
                     ForEach(figures) { figure in
                         let motion = figure.motion(at: time, wind: air.wind)
-                        let slope = Self.slopeDegrees(ground, at: figure.t, width: w, height: h)
+                        let slope = figure.altitude > 0 ? 0 : Self.slopeDegrees(ground, at: figure.t, width: w, height: h)
                         PictogramView(kind: figure.icon, size: figure.size, tint: .black)
                             .scaleEffect(x: figure.flip ? -1 : 1)
                             .rotationEffect(.degrees(motion.tilt + slope), anchor: .bottom)
-                            .position(x: w * figure.t, y: h * ground(figure.t) - figure.size * 0.5 + 2 + motion.lift)
+                            .position(x: w * figure.t, y: h * ground(figure.t) - figure.size * 0.5 + 2 + motion.lift - figure.altitude)
                     }
 
                     // Передний план погоды
@@ -131,6 +133,8 @@ struct SceneView: View {
         let size: CGFloat
         var flip = false
         var motion: Motion = .still
+        /// Высота над землёй: орёл парит, остальные стоят.
+        var altitude: CGFloat = 0
 
         /// Деревья и камыш наклоняются на ветру: чем сильнее ветер, тем ниже и быстрее. Животные стоят.
         func motion(at time: Double, wind: Double = 0.1) -> (lift: CGFloat, tilt: Double) {
@@ -180,8 +184,25 @@ struct SceneView: View {
             default: at = 0.48
             }
             list.append(Figure(t: at, icon: .walker, size: 40))
+            if let companion, let size = Self.companionSize(companion) {
+                list.append(Figure(t: at - 0.17, icon: companion, size: size, altitude: companion == .eagle ? 95 : 0))
+            }
         }
         return list
+    }
+
+    /// Рост зверя рядом с путником высотой 40; nil — это не зверь и не птица.
+    private static func companionSize(_ icon: Pictogram) -> CGFloat? {
+        switch icon {
+        case .camel, .horse: return 32
+        case .deer: return 28
+        case .ram, .saiga, .gazelle, .boar, .wolf: return 20
+        case .eagle: return 26
+        case .sheep, .dog, .crane: return 18
+        case .fox: return 15
+        case .hare, .marmot, .bird, .tortoise, .hedgehog: return 12
+        default: return nil
+        }
     }
 }
 

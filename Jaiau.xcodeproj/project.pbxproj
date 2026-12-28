@@ -22,6 +22,7 @@
 		2B447973D5B04424B09C92C1 /* AggregationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F9B23BF0C678EC4A792979 /* AggregationTests.swift */; };
 		2C59EB4D343DBC106A0DB6D8 /* kazakhstan-map.json in Resources */ = {isa = PBXBuildFile; fileRef = 543A68239648CA3584C01F5E /* kazakhstan-map.json */; };
 		2C65D58D495370B97F2C44E9 /* RouteBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E600302AB7CB6877DD614386 /* RouteBuilderTests.swift */; };
+		2D3411C43697FB559C639952 /* RoadPeople.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5846699A22BB061D0ED7DA5F /* RoadPeople.swift */; };
 		350BBA9BE0D05AED1C7BAC68 /* JaiauWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF3D18E6830E0BF5EC56055 /* JaiauWidget.swift */; };
 		39C9740031F6A5AACCFA0CC9 /* BuildEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BCEAE2C3840014F90CA16C /* BuildEnvironment.swift */; };
 		438F2D859BF618D7EA4DA152 /* AutumnRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF2410FCD0F96E58AF1E5D2B /* AutumnRoute.swift */; };
@@ -35,7 +36,9 @@
 		5AC7DCA19DEE7151C4DF8921 /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 518B5BAE3755DF3E6A67593E /* EngineTests.swift */; };
 		5BB3E19DD0BDE21280C7C9E3 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26DD68875FFF1DB31A6749A5 /* OnboardingView.swift */; };
 		67283DEEA5172FD9EEBB5DE7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E46DA42103DA4C47C3D178B /* SettingsView.swift */; };
+		6ACF1D49C3737000AC342DF1 /* EncounterTexts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65ABDA854F4934B99CC81ABE /* EncounterTexts.swift */; };
 		7136AD6B435C120A49ABA0EA /* RouteBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38750673E0C974136C5D8D98 /* RouteBuilder.swift */; };
+		785F8F5DD74C8A27B99A89F8 /* RoadPeopleTexts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F6AEF1AFF218BE6B3982BC3 /* RoadPeopleTexts.swift */; };
 		82DBA939A5256F5D234E847A /* JaiauWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AE841B08F85EA772670950FF /* JaiauWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		83FA1804522133A7540AF0AB /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 902AE5A10767A8FBEE51AAF8 /* Theme.swift */; };
 		85C6D920AAC62A9003EDA9C3 /* SceneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09BE4030A694BB50CCADA80 /* SceneView.swift */; };
@@ -43,7 +46,9 @@
 		8D6C95D66682C493DAF4F39F /* StateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 954A0A0A65BC2B90750B6B1A /* StateStore.swift */; };
 		8E6D74E2FAFBA198C748D375 /* JournalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68141C4DC9198016750EC75E /* JournalTests.swift */; };
 		8F4A938C6BB873317AB54CA4 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8EE66DCCEA8FA9FA79D6A4 /* WidgetSnapshot.swift */; };
+		95897A1F5DBDA808660B4E71 /* TrailNotes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2D20A38295F06CC16BAC4D /* TrailNotes.swift */; };
 		984ADA44D35E6371F2FED281 /* SpringRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24E82FD0B6FCE50B0F94280D /* SpringRoute.swift */; };
+		994D138384ABF34F626C4472 /* Encounter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87A77FC64A7B4917BEBA5F93 /* Encounter.swift */; };
 		9B682385407437E79694781E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F74CD446EFC179077DD3AF96 /* Localizable.xcstrings */; };
 		A552416D72BE2BC038616297 /* Pictograms.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3D9D994187C202C0BE04CCD /* Pictograms.swift */; };
 		A7E16E370DDE316781987A50 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF93B364217D680C3D7017A /* TestSupport.swift */; };
@@ -70,6 +75,7 @@
 		E44593425236DB317974FED1 /* JournalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4326800769EE1459724FB063 /* JournalView.swift */; };
 		E6DD194C6CCC9A3D237E7E7E /* KazakhstanMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8344EB316A01A50FEA97FB29 /* KazakhstanMapView.swift */; };
 		E7A4AB9840720B8DFB98FB63 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8DCE6C95175B50ED65B55A8 /* Localization.swift */; };
+		E9A29750F4246993C88F30EC /* EncounterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4D0BEB0FCD782C539D22C76 /* EncounterTests.swift */; };
 		E9B27366FA06BEFBB80ED043 /* GameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F959ED3F60BE66E8462D461 /* GameEngine.swift */; };
 		ED6D0EECCA29C232C0727C4A /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410B0D995F98913F718EEC75 /* WidgetViews.swift */; };
 		F7E6043A0500FC050AEC8CEC /* HealthKitStepSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C23F7B20CF1DD0D73034C53 /* HealthKitStepSource.swift */; };
@@ -109,10 +115,12 @@
 /* Begin PBXFileReference section */
 		06E05F079A5E82757A5DE029 /* WinterRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WinterRoute.swift; sourceTree = "<group>"; };
 		0E46DA42103DA4C47C3D178B /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0F6AEF1AFF218BE6B3982BC3 /* RoadPeopleTexts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadPeopleTexts.swift; sourceTree = "<group>"; };
 		0F7F55C95257D92C1FBDAA41 /* kz-places.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "kz-places.json"; sourceTree = "<group>"; };
 		12ABE206F55EEFBEC0C14381 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		15C7BBDD2F110B100AB8317D /* SummerRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummerRoute.swift; sourceTree = "<group>"; };
 		1801B7D5BDFE14C2501CEED1 /* RouteContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteContent.swift; sourceTree = "<group>"; };
+		1C2D20A38295F06CC16BAC4D /* TrailNotes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailNotes.swift; sourceTree = "<group>"; };
 		24E82FD0B6FCE50B0F94280D /* SpringRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpringRoute.swift; sourceTree = "<group>"; };
 		26DD68875FFF1DB31A6749A5 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		298AA2442D4CC6F51F9E4ABA /* JaiauTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JaiauTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -131,8 +139,10 @@
 		4A8EE66DCCEA8FA9FA79D6A4 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
 		518B5BAE3755DF3E6A67593E /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
 		543A68239648CA3584C01F5E /* kazakhstan-map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "kazakhstan-map.json"; sourceTree = "<group>"; };
+		5846699A22BB061D0ED7DA5F /* RoadPeople.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoadPeople.swift; sourceTree = "<group>"; };
 		587AE816DFAD2BFBBFB075BA /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
 		60FEE88E0144E5B6CCE8D1F6 /* HealthSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSyncTests.swift; sourceTree = "<group>"; };
+		65ABDA854F4934B99CC81ABE /* EncounterTexts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterTexts.swift; sourceTree = "<group>"; };
 		672185C7C24532DC57E3A3F3 /* MapWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapWorld.swift; sourceTree = "<group>"; };
 		68141C4DC9198016750EC75E /* JournalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalTests.swift; sourceTree = "<group>"; };
 		6E29171AD295F816E7A76868 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
@@ -141,6 +151,7 @@
 		7030B079E745998E58E1133C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		752D94CE7233FD08F0F9B7FE /* Jaiau.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Jaiau.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8344EB316A01A50FEA97FB29 /* KazakhstanMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KazakhstanMapView.swift; sourceTree = "<group>"; };
+		87A77FC64A7B4917BEBA5F93 /* Encounter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Encounter.swift; sourceTree = "<group>"; };
 		8C23F7B20CF1DD0D73034C53 /* HealthKitStepSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitStepSource.swift; sourceTree = "<group>"; };
 		902AE5A10767A8FBEE51AAF8 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		954A0A0A65BC2B90750B6B1A /* StateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateStore.swift; sourceTree = "<group>"; };
@@ -169,6 +180,7 @@
 		E600302AB7CB6877DD614386 /* RouteBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteBuilderTests.swift; sourceTree = "<group>"; };
 		E8DCE6C95175B50ED65B55A8 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		EF129F19CAC595C6C0EC1DC1 /* DayDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayDetailView.swift; sourceTree = "<group>"; };
+		F4D0BEB0FCD782C539D22C76 /* EncounterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncounterTests.swift; sourceTree = "<group>"; };
 		F74CD446EFC179077DD3AF96 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		F7F9B23BF0C678EC4A792979 /* AggregationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AggregationTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -234,6 +246,7 @@
 		52DBB4A453C4DFA9112373BC /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				87A77FC64A7B4917BEBA5F93 /* Encounter.swift */,
 				587AE816DFAD2BFBBFB075BA /* GameState.swift */,
 				BE227867F7BE9D850D6832FB /* Journal.swift */,
 				6E29171AD295F816E7A76868 /* Route.swift */,
@@ -270,6 +283,7 @@
 				F7F9B23BF0C678EC4A792979 /* AggregationTests.swift */,
 				34F4176FA07F57714E9D948B /* AtmosphereTests.swift */,
 				B50E9BAD875ABC84E004AF0E /* CalendarTests.swift */,
+				F4D0BEB0FCD782C539D22C76 /* EncounterTests.swift */,
 				518B5BAE3755DF3E6A67593E /* EngineTests.swift */,
 				60FEE88E0144E5B6CCE8D1F6 /* HealthSyncTests.swift */,
 				68141C4DC9198016750EC75E /* JournalTests.swift */,
@@ -326,8 +340,11 @@
 			isa = PBXGroup;
 			children = (
 				BF2410FCD0F96E58AF1E5D2B /* AutumnRoute.swift */,
+				65ABDA854F4934B99CC81ABE /* EncounterTexts.swift */,
+				0F6AEF1AFF218BE6B3982BC3 /* RoadPeopleTexts.swift */,
 				24E82FD0B6FCE50B0F94280D /* SpringRoute.swift */,
 				15C7BBDD2F110B100AB8317D /* SummerRoute.swift */,
+				1C2D20A38295F06CC16BAC4D /* TrailNotes.swift */,
 				06E05F079A5E82757A5DE029 /* WinterRoute.swift */,
 			);
 			path = Data;
@@ -348,6 +365,7 @@
 			isa = PBXGroup;
 			children = (
 				C9FBD874E777B90241F34976 /* GeoData.swift */,
+				5846699A22BB061D0ED7DA5F /* RoadPeople.swift */,
 				38750673E0C974136C5D8D98 /* RouteBuilder.swift */,
 				1801B7D5BDFE14C2501CEED1 /* RouteContent.swift */,
 			);
@@ -545,6 +563,7 @@
 				2B447973D5B04424B09C92C1 /* AggregationTests.swift in Sources */,
 				AA9BE94C1FC9BBA702F0B345 /* AtmosphereTests.swift in Sources */,
 				DD1681A05E2351BCB59CF2F7 /* CalendarTests.swift in Sources */,
+				E9A29750F4246993C88F30EC /* EncounterTests.swift in Sources */,
 				5AC7DCA19DEE7151C4DF8921 /* EngineTests.swift in Sources */,
 				50331C07493604E2681D5975 /* HealthSyncTests.swift in Sources */,
 				8E6D74E2FAFBA198C748D375 /* JournalTests.swift in Sources */,
@@ -563,6 +582,8 @@
 				438F2D859BF618D7EA4DA152 /* AutumnRoute.swift in Sources */,
 				39C9740031F6A5AACCFA0CC9 /* BuildEnvironment.swift in Sources */,
 				BB5FD0DD6AFD9289E5546603 /* DayDetailView.swift in Sources */,
+				994D138384ABF34F626C4472 /* Encounter.swift in Sources */,
+				6ACF1D49C3737000AC342DF1 /* EncounterTexts.swift in Sources */,
 				E9B27366FA06BEFBB80ED043 /* GameEngine.swift in Sources */,
 				C9605F53DD70AE5640C87853 /* GameState.swift in Sources */,
 				0FDFDDD6A8315631E30B259A /* GeoData.swift in Sources */,
@@ -578,6 +599,8 @@
 				ACDC2824C38B57EF4E8031E0 /* NotificationService.swift in Sources */,
 				5BB3E19DD0BDE21280C7C9E3 /* OnboardingView.swift in Sources */,
 				A552416D72BE2BC038616297 /* Pictograms.swift in Sources */,
+				2D3411C43697FB559C639952 /* RoadPeople.swift in Sources */,
+				785F8F5DD74C8A27B99A89F8 /* RoadPeopleTexts.swift in Sources */,
 				5A9923B3D6036951E88FF007 /* RootView.swift in Sources */,
 				0EFC661B1F13E12D12EE6BE2 /* Route.swift in Sources */,
 				7136AD6B435C120A49ABA0EA /* RouteBuilder.swift in Sources */,
@@ -593,6 +616,7 @@
 				0D9476A57D38D9E1FEAB35C4 /* StopDetailView.swift in Sources */,
 				08304C2BB17CFB5B80D044E5 /* SummerRoute.swift in Sources */,
 				8D6C18C95C0803CB30700738 /* Theme.swift in Sources */,
+				95897A1F5DBDA808660B4E71 /* TrailNotes.swift in Sources */,
 				B42DDE9A380C2B8B832B3B33 /* WeatherSheet.swift in Sources */,
 				588A90EBD944C5693B4E9435 /* WeatherStore.swift in Sources */,
 				DDD31B41D56286B1C4E8F725 /* WidgetSnapshot.swift in Sources */,

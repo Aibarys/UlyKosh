@@ -166,7 +166,7 @@ struct JourneyStatsGrid: View {
             tile(Fmt.km(summary.km), String(localized: "км пройдено"))
             tile(Fmt.steps(summary.steps), String(localized: "шагов"))
             tile("\(max(0, summary.stops.count - 1))", String(localized: "стоянок"))
-            tile("\(summary.fauna.count)", String(localized: "встреч в природе"))
+            tile("\(summary.meetings)", String(localized: "встреч в пути"))
             tile("\(summary.completedEvents.count)", String(localized: "испытаний пройдено"))
         }
     }

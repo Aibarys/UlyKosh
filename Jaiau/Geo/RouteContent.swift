@@ -54,38 +54,6 @@ final class TerrainClassifier: @unchecked Sendable {
     }
 }
 
-/// Короткие заметки о дороге для своих маршрутов, по местности.
-enum TrailNotes {
-    static func notes(for terrain: Terrain) -> [String] {
-        switch terrain {
-        case .steppe, .pasture:
-            return [L("Ковыль по пояс, ветер гонит по степи серебряные волны"),
-                    L("Машины проносятся мимо, а потом снова тишина до горизонта"),
-                    L("Суслик перебежал дорогу и свистнул вслед"),
-                    L("Впереди только столбы вдоль дороги и огромное небо")]
-        case .desert:
-            return [L("Песок скрипит под ногами, воду бережём"),
-                    L("Вдоль дороги стоит саксаул, тени почти нет"),
-                    L("Вдалеке видны силуэты верблюдов")]
-        case .mountains:
-            return [L("Дорога поднимается к перевалу, дышать тяжелее"),
-                    L("Снежные вершины видны уже весь день"),
-                    L("У обочины шумит горный ручей, можно умыться")]
-        case .river, .ford:
-            return [L("Вдоль реки тянутся тугаи, пахнет водой"),
-                    L("Через мост гонят стадо, ждём на обочине"),
-                    L("Рыбаки на берегу машут путнику")]
-        case .town:
-            return [L("Впереди огни города, к вечеру будем на месте"),
-                    L("Обочина становится тротуаром, начинаются дома"),
-                    L("У заправки можно купить воды и спросить дорогу")]
-        case .ruins, .mausoleum:
-            return [L("Впереди виден купол старого мавзолея"),
-                    L("Курганы вдоль дороги напоминают, что здесь ходили тысячи лет")]
-        }
-    }
-}
-
 /// Звери и растения для своих маршрутов, собранные из великих кочевий.
 enum FaunaPools {
     private static let byTerrain: [Terrain: [Fauna]] = {
@@ -111,8 +79,23 @@ enum FaunaPools {
         let pool = sources.flatMap { byTerrain[$0] ?? [] }
         guard !pool.isEmpty else { return [] }
         let start = abs(seed) % pool.count
-        return (0..<min(3, pool.count)).map { pool[(start + $0 * 7) % pool.count] }
+        // Шаг разводит соседей по списку. Он не должен делить размер списка, иначе круг замкнётся раньше и звери повторятся.
+        let step = [7, 5, 3].first { pool.count % $0 != 0 } ?? 1
+        var result: [Fauna] = []
+        for i in 0..<pool.count where result.count < 3 {
+            let f = pool[(start + i * step) % pool.count]
+            if fitsWalker(f), !result.contains(where: { $0.name == f.name }) { result.append(f) }
+        }
+        return result
     }
+
+    /// Записи великих кочевий, где речь об ауле, юртах или его людях. Одинокому путнику они не подходят.
+    private static let aulOnly: Set<String> = [
+        "pheasant-winter", "fox-kystau", "camel-bazaar", "lambs", "boar", "marmot", "horses", "horses-summer", "gopher",
+        "eagle-toi", "demoiselle-autumn", "wolf-betpak", "dog-turkistan", "pheasant-kystau", "boar-kystau"
+    ]
+
+    static func fitsWalker(_ fauna: Fauna) -> Bool { !aulOnly.contains(fauna.id) }
 }
 
 /// Испытания пешего пути.

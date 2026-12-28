@@ -7,6 +7,7 @@ enum Pictogram: String, Codable, CaseIterable {
     case yurt, tree, spruce, reeds, mausoleum, ruins, tulip
     case elder, dombra, well, hammer, crescent, fish, bow, book, bowl, sun, lightning
     case snow, whirlwind, wave
+    case truck, car, bike, train, child, apa, teapot
 
     var isStroke: Bool { [.snow, .whirlwind, .wave].contains(self) }
     var evenOdd: Bool { [.yurt, .mausoleum, .crescent, .fish, .book, .bowl].contains(self) }
@@ -54,6 +55,13 @@ enum Pictogram: String, Codable, CaseIterable {
         case .snow: return "Снег"
         case .whirlwind: return "Вихрь"
         case .wave: return "Волна"
+        case .truck: return "Грузовик"
+        case .car: return "Машина"
+        case .bike: return "Велосипед"
+        case .train: return "Поезд"
+        case .child: return "Ребёнок"
+        case .apa: return "Апа"
+        case .teapot: return "Чайник"
         }
     }
 }
@@ -387,6 +395,72 @@ private enum PictogramLibrary {
             b.poly([(46, 6), (54, 6), (53, 48), (47, 48)])
             b.poly([(38, 8), (46, 10), (46, 14), (38, 12)])
             b.poly([(54, 12), (62, 10), (62, 14), (54, 16)])
+
+        case .truck:
+            b.poly([(2, 28), (62, 28), (62, 72), (2, 72)])
+            b.poly([(66, 40), (82, 40), (93, 56), (98, 60), (98, 76), (66, 76)])
+            b.poly([(72, 46), (79, 46), (86, 57), (72, 57)], hole: true)
+            b.poly([(2, 70), (98, 70), (98, 76), (2, 76)])
+            b.ellipse(16, 80, 9, 9)
+            b.ellipse(36, 80, 9, 9)
+            b.ellipse(82, 80, 9, 9)
+
+        case .car:
+            b.poly([(3, 56), (14, 52), (27, 34), (62, 34), (77, 52), (92, 56), (97, 62), (97, 74), (3, 74)])
+            b.poly([(30, 40), (43, 40), (43, 52), (22, 52)], hole: true)
+            b.poly([(48, 40), (60, 40), (69, 52), (48, 52)], hole: true)
+            b.ellipse(24, 76, 10, 10)
+            b.ellipse(76, 76, 10, 10)
+
+        case .bike:
+            b.ellipse(20, 76, 18, 18)
+            b.ellipse(20, 76, 13.5, 13.5, hole: true)
+            b.ellipse(80, 76, 18, 18)
+            b.ellipse(80, 76, 13.5, 13.5, hole: true)
+            b.bar((20, 76), (38, 52), width: 3.5)
+            b.bar((36, 54), (68, 54), width: 3.5)
+            b.bar((38, 52), (48, 76), width: 3.5)
+            b.bar((48, 76), (68, 54), width: 3.5)
+            b.bar((66, 44), (80, 76), width: 3.5)
+            b.ellipse(59, 11, 7.5, 7.5)
+            b.poly([(44, 22), (56, 20), (60, 28), (44, 52), (32, 50)])
+            b.bar((54, 25), (68, 44), width: 5)
+            b.bar((40, 48), (57, 58), width: 7)
+            b.bar((56, 56), (48, 78), width: 6)
+
+        case .train:
+            b.poly([(2, 28), (66, 28), (84, 40), (95, 60), (96, 76), (2, 76)])
+            b.poly([(10, 37), (24, 37), (24, 52), (10, 52)], hole: true)
+            b.poly([(31, 37), (45, 37), (45, 52), (31, 52)], hole: true)
+            b.poly([(56, 37), (65, 37), (78, 46), (83, 55), (56, 55)], hole: true)
+            for x in [14, 32, 64, 82] as [CGFloat] { b.ellipse(x, 80, 7, 7) }
+            b.poly([(0, 89), (100, 89), (100, 93), (0, 93)])
+
+        case .child:
+            // Ребёнок с рюкзаком машет рукой
+            b.ellipse(52, 28, 12, 12)
+            b.poly([(42, 43), (62, 43), (65, 72), (39, 72)])
+            b.poly([(28, 44), (40, 43), (39, 66), (28, 65)])
+            b.bar((60, 47), (78, 28), width: 6)
+            b.leg(42, 70, 95, width: 7, lean: -1)
+            b.leg(55, 70, 95, width: 7, lean: 1)
+
+        case .apa:
+            // Женщина в платке и длинном платье, с пиалой в руках
+            b.poly([(38, 18), (42, 8), (50, 3), (58, 8), (62, 18), (68, 44), (32, 44)])
+            b.ellipse(51, 18, 6, 7.5, hole: true)
+            b.poly([(36, 40), (64, 40), (70, 66), (78, 96), (22, 96), (30, 66)])
+            b.bar((62, 46), (80, 58), width: 6)
+            b.poly([(74, 50), (94, 50), (89, 60), (79, 60)])
+
+        case .teapot:
+            b.ellipse(48, 62, 27, 23)
+            b.poly([(34, 42), (62, 42), (57, 34), (39, 34)])
+            b.ellipse(48, 30, 4.5, 4.5)
+            b.poly([(70, 66), (80, 48), (90, 36), (98, 40), (90, 54), (78, 74)])
+            b.poly([(34, 82), (62, 82), (66, 90), (30, 90)])
+            b.ellipse(18, 60, 14, 16)
+            b.ellipse(18, 60, 8.5, 10.5, hole: true)
 
         case .well:
             b.poly([(22, 60), (78, 60), (78, 92), (22, 92)])
