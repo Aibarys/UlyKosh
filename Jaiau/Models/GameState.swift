@@ -1,12 +1,5 @@
 import Foundation
 
-/// Как учитывать источник шагов из «Здоровья».
-struct SourceSetting: Codable, Hashable {
-    var enabled: Bool = true
-    /// Отбрасывать шаги этого источника в тихие часы (23:00–06:00).
-    var nightFilter: Bool = false
-}
-
 enum EventStatus: Codable, Hashable {
     case active(startedAt: Date, startKm: Double)
     case completed(at: Date)
@@ -48,10 +41,8 @@ struct GameState: Codable {
     var strideMeters: Double = 0.7
     /// Шаги по дням из HealthKit, ключ — "yyyy-MM-dd".
     var healthSteps: [String: Int] = [:]
-    /// Километры по дням, рассчитанные из «Здоровья» с учётом источников. Основной источник расстояния.
+    /// Километры по дням из «Здоровья». Часы, где расстояния нет, посчитаны по длине шага.
     var healthDistanceKm: [String: Double] = [:]
-    /// Настройки по источникам, ключ — bundle identifier источника.
-    var sourceSettings: [String: SourceSetting] = [:]
     /// Шаги, добавленные вручную в отладочном режиме.
     var debugSteps: [String: Int] = [:]
     var eventStatus: [String: EventStatus] = [:]
@@ -78,9 +69,11 @@ struct GameState: Codable {
     var weatherLog: [String: WeatherNote] = [:]
     /// Заметки пользователя по дням.
     var dayNotes: [String: String] = [:]
+    /// Поля, которые не прочитались из файла и заменены значениями по умолчанию. В файл не пишется.
+    private(set) var damagedFields: [String] = []
 
     enum CodingKeys: String, CodingKey {
-        case routeId, heroName = "aulName", startDate, strideMeters, healthSteps, healthDistanceKm, sourceSettings,
+        case routeId, heroName = "aulName", startDate, strideMeters, healthSteps, healthDistanceKm,
              debugSteps, eventStatus, finishedAt, customRoute, healthRequested, lastNotifiedKm,
              hourlySteps, debugHourlySteps, weatherLog, dayNotes, journalStart, startBaselineKm, finishSeen, history
     }
@@ -93,30 +86,40 @@ struct GameState: Codable {
         self.customRoute = customRoute
     }
 
-    // Терпимое декодирование: новые поля с дефолтами не должны ломать старые сохранения.
+    // Терпимое декодирование: ни новое поле, ни одно испорченное не должны стоить пользователю всего дневника.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        var damaged: [String] = []
+        func read<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T {
+            do {
+                return try c.decodeIfPresent(T.self, forKey: key) ?? fallback
+            } catch {
+                damaged.append(key.stringValue)
+                return fallback
+            }
+        }
+
         routeId = try c.decode(String.self, forKey: .routeId)
         heroName = try c.decode(String.self, forKey: .heroName)
         startDate = try c.decode(Date.self, forKey: .startDate)
-        strideMeters = try c.decodeIfPresent(Double.self, forKey: .strideMeters) ?? 0.7
-        healthSteps = try c.decodeIfPresent([String: Int].self, forKey: .healthSteps) ?? [:]
-        healthDistanceKm = try c.decodeIfPresent([String: Double].self, forKey: .healthDistanceKm) ?? [:]
-        sourceSettings = try c.decodeIfPresent([String: SourceSetting].self, forKey: .sourceSettings) ?? [:]
-        debugSteps = try c.decodeIfPresent([String: Int].self, forKey: .debugSteps) ?? [:]
-        eventStatus = try c.decodeIfPresent([String: EventStatus].self, forKey: .eventStatus) ?? [:]
-        finishedAt = try c.decodeIfPresent(Date.self, forKey: .finishedAt)
-        customRoute = try c.decodeIfPresent(CustomRoute.self, forKey: .customRoute)
-        healthRequested = try c.decodeIfPresent(Bool.self, forKey: .healthRequested) ?? false
-        lastNotifiedKm = try c.decodeIfPresent(Double.self, forKey: .lastNotifiedKm)
-        hourlySteps = try c.decodeIfPresent([String: [Int]].self, forKey: .hourlySteps) ?? [:]
-        journalStart = try c.decodeIfPresent(Date.self, forKey: .journalStart) ?? startDate
-        startBaselineKm = try c.decodeIfPresent(Double.self, forKey: .startBaselineKm) ?? 0
-        finishSeen = try c.decodeIfPresent(Bool.self, forKey: .finishSeen) ?? false
-        history = try c.decodeIfPresent([JourneyRecord].self, forKey: .history) ?? []
-        debugHourlySteps = try c.decodeIfPresent([String: [Int]].self, forKey: .debugHourlySteps) ?? [:]
-        weatherLog = try c.decodeIfPresent([String: WeatherNote].self, forKey: .weatherLog) ?? [:]
-        dayNotes = try c.decodeIfPresent([String: String].self, forKey: .dayNotes) ?? [:]
+        strideMeters = read(.strideMeters, 0.7)
+        healthSteps = read(.healthSteps, [:])
+        healthDistanceKm = read(.healthDistanceKm, [:])
+        debugSteps = read(.debugSteps, [:])
+        eventStatus = read(.eventStatus, [:])
+        finishedAt = read(.finishedAt, nil)
+        customRoute = read(.customRoute, nil)
+        healthRequested = read(.healthRequested, false)
+        lastNotifiedKm = read(.lastNotifiedKm, nil)
+        hourlySteps = read(.hourlySteps, [:])
+        journalStart = read(.journalStart, startDate)
+        startBaselineKm = read(.startBaselineKm, 0)
+        finishSeen = read(.finishSeen, false)
+        history = read(.history, [])
+        debugHourlySteps = read(.debugHourlySteps, [:])
+        weatherLog = read(.weatherLog, [:])
+        dayNotes = read(.dayNotes, [:])
+        damagedFields = damaged
     }
 }
 

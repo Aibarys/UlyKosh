@@ -33,7 +33,10 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
-                Task { await engine.syncSteps() }
+                // Если при запуске файл был недоступен (телефон ещё не разблокировали), дочитываем его сейчас.
+                Task {
+                    if engine.isLoading { await engine.bootstrap() } else { await engine.syncSteps() }
+                }
             }
         }
     }

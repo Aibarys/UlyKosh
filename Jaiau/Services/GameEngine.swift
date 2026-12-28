@@ -25,9 +25,6 @@ final class GameEngine {
     private(set) var healthStatus: HealthStatus = .unknown
     private(set) var lastSync: Date?
     var lastError: String?
-    /// Источники, которые видны в «Здоровье», и их шаги за сегодня (для экрана настроек).
-    private(set) var healthSources: [HealthSource] = []
-    private(set) var stepsTodayBySource: [String: Int] = [:]
 
     private let store: StateStore
     private let health = HealthKitStepSource()
@@ -36,6 +33,8 @@ final class GameEngine {
     let clock: () -> Date
     /// Канал уведомлений; в тестах перехватывается.
     var notify: (_ id: String, _ title: String, _ body: String) -> Void
+    /// Шаги и километры по часам из «Здоровья» с указанного дня; в тестах подменяется. nil — «Здоровья» нет.
+    var readHealth: ((_ from: Date) async throws -> (steps: [Date: Double], km: [Date: Double]))?
     /// В тестах отключает обращение к HealthKit и виджету.
     private let isolated: Bool
 
@@ -44,6 +43,13 @@ final class GameEngine {
         clock = { .now }
         isolated = false
         notify = { id, title, body in NotificationService.shared.post(id: id, title: title, body: body) }
+        if health.isAvailable {
+            readHealth = { [health] start in
+                async let steps = health.hourlySteps(from: start, to: .now)
+                async let km = health.hourlyDistanceKm(from: start, to: .now)
+                return try await (steps, km)
+            }
+        }
     }
 
     /// Изолированный движок для тестов: своя папка состояния, свои часы, без HealthKit.
@@ -95,8 +101,12 @@ final class GameEngine {
 
     func load() async {
         guard !loaded else { return }
+        switch store.load() {
+        case .locked: return // Остаёмся на экране загрузки: первый запуск здесь показывать нельзя, он затёр бы путь.
+        case .empty: state = nil
+        case let .loaded(saved): state = saved
+        }
         loaded = true
-        state = store.load()
         isLoading = false
         if isolated { return }
         if !health.isAvailable {
@@ -141,7 +151,6 @@ final class GameEngine {
         )
         if let previous {
             fresh.strideMeters = previous.strideMeters
-            fresh.sourceSettings = previous.sourceSettings
             fresh.healthRequested = previous.healthRequested
             fresh.journalStart = previous.journalStart
             fresh.healthSteps = previous.healthSteps
@@ -205,32 +214,15 @@ final class GameEngine {
 
     func syncSteps() async {
         guard let snapshot = state else { return }
-        if health.isAvailable, !isolated {
-            // Шаги и расстояние читаем независимо: отказ по одному типу не должен ломать другой.
-            async let stepsResult: Result<[Date: [String: Double]], Error> = {
-                do { return .success(try await health.hourlyStepsBySource(from: snapshot.journalStart, to: .now)) } catch { return .failure(error) }
-            }()
-            async let distanceResult: Result<[Date: [String: Double]], Error> = {
-                do { return .success(try await health.hourlyDistanceKmBySource(from: snapshot.journalStart, to: .now)) } catch { return .failure(error) }
-            }()
-            let (steps, distance) = await (stepsResult, distanceResult)
-            if let list = try? await health.sources() { healthSources = list }
-            // Пока ждали HealthKit, состояние могло измениться, поэтому перечитываем.
-            guard var current = state else { return }
-            let hourlySteps = (try? steps.get()) ?? [:]
-            let hourlyKm = (try? distance.get()) ?? [:]
-            let daily = Self.aggregate(steps: hourlySteps, km: hourlyKm, settings: current.sourceSettings, stride: current.strideMeters, today: now)
-            current.healthSteps = daily.steps
-            current.healthDistanceKm = daily.km
-            current.hourlySteps = daily.hourly
-            stepsTodayBySource = daily.todayBySource
-            state = current
-            switch (steps, distance) {
-            case (.failure(let e), .failure):
-                lastError = e.localizedDescription
-            default:
+        if let readHealth {
+            do {
+                let data = try await readHealth(snapshot.journalStart)
+                applyHealth(steps: data.steps, km: data.km)
                 lastSync = .now
                 lastError = nil
+            } catch {
+                // «Здоровье» не ответило, например телефон заблокирован. Прежние шаги остаются как были.
+                lastError = error.localizedDescription
             }
         }
         evaluateAndNotify()
@@ -270,73 +262,43 @@ final class GameEngine {
         persist()
     }
 
-    // MARK: - Учёт источников
+    // MARK: - Данные «Здоровья»
 
     struct DailyTotals {
         var steps: [String: Int] = [:]
         var km: [String: Double] = [:]
-        var todayBySource: [String: Int] = [:]
         var hourly: [String: [Int]] = [:]
     }
 
-    /// Сводит почасовые данные по источникам в дневные шаги и километры.
-    /// За час берётся наибольшее число шагов среди включённых источников (несколько устройств считают одну прогулку).
-    /// Расстояние берётся от источников, которые его пишут; шаги сверх их шагов (дорожка, браслет без телефона)
-    /// переводятся по длине шага. Источники с ночным фильтром не учитываются в тихие часы.
-    static func aggregate(steps: [Date: [String: Double]], km: [Date: [String: Double]],
-                          settings: [String: SourceSetting], stride: Double, today: Date = .now) -> DailyTotals {
+    /// Сводит почасовые итоги «Здоровья» в дневные шаги и километры.
+    /// Расстояние берётся из «Здоровья». Если за час его нет или оно меньше половины того, что дали бы шаги
+    /// (беговая дорожка, браслет без телефона), километры считаются по длине шага.
+    static func aggregate(steps: [Date: Double], km: [Date: Double], stride: Double) -> DailyTotals {
         var totals = DailyTotals()
-        let calendar = Calendar.current
-        let todayKey = DayKey.key(today)
-        let distanceSources = Set(km.values.flatMap(\.keys))
-        let hours = Set(steps.keys).union(km.keys)
-
-        func allowed(_ source: String, at hour: Date) -> Bool {
-            let setting = settings[source] ?? SourceSetting()
-            guard setting.enabled else { return false }
-            if setting.nightFilter {
-                let h = calendar.component(.hour, from: hour)
-                if h >= 23 || h < 6 { return false }
-            }
-            return true
-        }
-
-        for hour in hours {
+        for hour in Set(steps.keys).union(km.keys) {
             let dayKey = DayKey.key(hour)
-            let stepsHere = (steps[hour] ?? [:]).filter { allowed($0.key, at: hour) }
-            let kmHere = (km[hour] ?? [:]).filter { allowed($0.key, at: hour) }
+            let stepsHere = steps[hour] ?? 0
+            let distanceKm = km[hour] ?? 0
+            let stepsKm = stepsHere * stride / 1000
 
-            let dedupedSteps = stepsHere.values.max() ?? 0
-            let distanceKm = kmHere.values.reduce(0, +)
-            let stepsCoveredByDistance = stepsHere.filter { distanceSources.contains($0.key) }.values.max() ?? 0
-            let extraSteps = max(0, dedupedSteps - stepsCoveredByDistance)
-            let kmHour = distanceKm + extraSteps * stride / 1000
-
-            totals.steps[dayKey, default: 0] += Int(dedupedSteps.rounded())
-            totals.km[dayKey, default: 0] += kmHour
+            totals.steps[dayKey, default: 0] += Int(stepsHere.rounded())
+            totals.km[dayKey, default: 0] += distanceKm < stepsKm / 2 ? stepsKm : distanceKm
             var hours24 = totals.hourly[dayKey] ?? Array(repeating: 0, count: 24)
-            hours24[calendar.component(.hour, from: hour)] += Int(dedupedSteps.rounded())
+            hours24[Calendar.current.component(.hour, from: hour)] += Int(stepsHere.rounded())
             totals.hourly[dayKey] = hours24
-            if dayKey == todayKey {
-                for (source, value) in steps[hour] ?? [:] {
-                    totals.todayBySource[source, default: 0] += Int(value.rounded())
-                }
-            }
         }
         return totals
     }
 
-    /// Подаёт данные «Здоровья» напрямую, минуя HealthKit. Для тестов.
-    func ingest(hourlySteps: [Date: [String: Double]], hourlyKm: [Date: [String: Double]]) {
+    /// Записывает ответ «Здоровья» в состояние. Дни, которых в ответе нет, остаются как были: при отозванном доступе
+    /// или доступе только за последние 30 дней HealthKit отдаёт не ошибку, а пустоту, и пройденный путь пропал бы.
+    private func applyHealth(steps: [Date: Double], km: [Date: Double]) {
         guard var current = state else { return }
-        let daily = Self.aggregate(steps: hourlySteps, km: hourlyKm, settings: current.sourceSettings, stride: current.strideMeters, today: now)
-        current.healthSteps = daily.steps
-        current.healthDistanceKm = daily.km
-        current.hourlySteps = daily.hourly
-        stepsTodayBySource = daily.todayBySource
+        let daily = Self.aggregate(steps: steps, km: km, stride: current.strideMeters)
+        current.healthSteps.merge(daily.steps) { _, new in new }
+        current.healthDistanceKm.merge(daily.km) { _, new in new }
+        current.hourlySteps.merge(daily.hourly) { _, new in new }
         state = current
-        evaluateAndNotify()
-        persist()
     }
 
     // MARK: - Дневник
@@ -435,20 +397,6 @@ final class GameEngine {
         persist()
     }
     #endif
-
-    func setting(for source: HealthSource) -> SourceSetting {
-        state?.sourceSettings[source.id] ?? SourceSetting()
-    }
-
-    func updateSetting(for source: HealthSource, _ change: (inout SourceSetting) -> Void) {
-        guard var current = state else { return }
-        var setting = current.sourceSettings[source.id] ?? SourceSetting()
-        change(&setting)
-        current.sourceSettings[source.id] = setting
-        state = current
-        persist()
-        Task { await syncSteps() }
-    }
 
     // MARK: - Производные величины
 
@@ -576,7 +524,8 @@ final class GameEngine {
         let newKm = min(rawKm(current), route.totalKm)
         // Стоянки сравниваем не с прошлым состоянием (шаги в него уже записаны), а с километражем последнего уведомления.
         let oldKm = current.lastNotifiedKm ?? newKm
-        current.lastNotifiedKm = newKm
+        // Назад не сдвигаем: если километры уточнились в меньшую сторону, о той же стоянке второй раз не сообщаем.
+        current.lastNotifiedKm = max(oldKm, newKm)
         state = current
         if suppressNotificationsOnce {
             suppressNotificationsOnce = false

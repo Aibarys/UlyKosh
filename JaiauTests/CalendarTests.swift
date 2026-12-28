@@ -42,14 +42,15 @@ struct CalendarTests {
     @Test("Старое сохранение без новых полей читается")
     func tolerantDecoding() throws {
         let json = """
-        {"routeId":"spring-syrdarya-ulytau","aulName":"Аул","startDate":700000000,"healthSteps":{"2026-04-15":1200}}
+        {"routeId":"spring-syrdarya-ulytau","aulName":"Аул","startDate":700000000,"healthSteps":{"2026-04-15":1200},
+         "sourceSettings":{"com.qutty.band":{"enabled":false,"nightFilter":true}}}
         """.data(using: .utf8)!
         let state = try JSONDecoder().decode(GameState.self, from: json)
         #expect(state.heroName == "Аул")
         #expect(state.customRoute == nil)
         #expect(state.healthSteps["2026-04-15"] == 1200)
         #expect(state.strideMeters == 0.7)
-        #expect(state.sourceSettings.isEmpty)
+        #expect(state.damagedFields.isEmpty)
         #expect(state.healthRequested == false)
     }
 

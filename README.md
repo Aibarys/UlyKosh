@@ -24,7 +24,8 @@ open Jaiau.xcodeproj
 
 - `Jaiau/Data/SpringRoute.swift` — контент маршрута: стоянки, фауна, персонажи, испытания.
 - `Jaiau/Services/GameEngine.swift` — игровая логика: шаги → км, стадо, события, стоянки.
-- `Jaiau/Services/HealthKitStepSource.swift` — чтение шагов по дням.
+- `Jaiau/Services/HealthKitStepSource.swift` — шаги и расстояние по часам. Берутся общие итоги «Здоровья», без разделения по приложениям и устройствам: повторы убирает само «Здоровье».
+- `Jaiau/Services/StateStore.swift` — сохранение, резервная копия `ulykosh-state.backup.json` и отложенные повреждённые файлы.
 - `Jaiau/Views/` — экраны: онбординг, «Дорога», «Маршрут», «Аул», «Ещё».
 
 ## Выпуск в TestFlight

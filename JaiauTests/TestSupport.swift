@@ -46,6 +46,12 @@ struct Harness {
         return log
     }
 
+    /// Синхронизация, в которой «Здоровье» ответило этими данными.
+    func health(steps: [Date: Double], km: [Date: Double]) async {
+        engine.readHealth = { _ in (steps, km) }
+        await engine.syncSteps()
+    }
+
     /// Прибавляет километры через отладочные шаги (стандартная длина шага 0.7 м).
     func walk(km: Double) {
         engine.addDebugSteps(Int((km * 1000 / 0.7).rounded(.up)))

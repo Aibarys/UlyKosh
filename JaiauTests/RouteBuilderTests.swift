@@ -110,13 +110,13 @@ struct RouteBuilderTests {
         #expect(again.isFinished)
     }
 
-    @Test("Новый путь сохраняет имя и настройки источников")
+    @Test("Новый путь сохраняет имя и длину шага")
     func newJourneyKeepsSettings() async throws {
         let h = await Harness(start: Fixtures.autumn)
-        h.engine.updateSetting(for: HealthSource(id: "band", name: "Band")) { $0.nightFilter = true }
+        h.engine.setStride(0.8)
         let custom = try #require(RouteBuilder.build(from: place("Шымкент"), to: place("Туркестан")))
         await h.engine.startJourney(heroName: "", customRoute: custom)
         #expect(h.engine.state?.heroName == "Тестовый путник")
-        #expect(h.engine.state?.sourceSettings["band"]?.nightFilter == true)
+        #expect(h.engine.state?.strideMeters == 0.8)
     }
 }

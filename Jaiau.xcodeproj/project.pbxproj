@@ -28,6 +28,7 @@
 		489A16201655505426991F2F /* BuildEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BCEAE2C3840014F90CA16C /* BuildEnvironment.swift */; };
 		4BE35494303F22187B67B0A9 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12ABE206F55EEFBEC0C14381 /* HomeView.swift */; };
 		4C1CDF3490DA73B23468EE46 /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D895478F0C13549251BC5D0D /* RouteMapView.swift */; };
+		50331C07493604E2681D5975 /* HealthSyncTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FEE88E0144E5B6CCE8D1F6 /* HealthSyncTests.swift */; };
 		54966D122811D2D24B915010 /* Season.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE40F5B5743C001680B68ADC /* Season.swift */; };
 		588A90EBD944C5693B4E9435 /* WeatherStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E15870937C4409F3E8F67B /* WeatherStore.swift */; };
 		5A9923B3D6036951E88FF007 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DD24A63EBEF8D29C40CB781 /* RootView.swift */; };
@@ -48,6 +49,7 @@
 		A7E16E370DDE316781987A50 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFF93B364217D680C3D7017A /* TestSupport.swift */; };
 		AA9BE94C1FC9BBA702F0B345 /* AtmosphereTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F4176FA07F57714E9D948B /* AtmosphereTests.swift */; };
 		ACDC2824C38B57EF4E8031E0 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7023AE71C731C635B075BCAD /* NotificationService.swift */; };
+		AD8848EF3CAEE868EA074A74 /* StateStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3743EBAA5FEABF978B1E5AA9 /* StateStoreTests.swift */; };
 		B42DDE9A380C2B8B832B3B33 /* WeatherSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460A7DA533BCE57AEF3B4ECF /* WeatherSheet.swift */; };
 		B4CA81D4669C6A7C0CFF14EE /* JaiauApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADC7E1F1485DE2639E128ABD /* JaiauApp.swift */; };
 		B4F97221D9AF085C8179B12F /* WidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 410B0D995F98913F718EEC75 /* WidgetViews.swift */; };
@@ -116,6 +118,7 @@
 		298AA2442D4CC6F51F9E4ABA /* JaiauTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = JaiauTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2DD24A63EBEF8D29C40CB781 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		34F4176FA07F57714E9D948B /* AtmosphereTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AtmosphereTests.swift; sourceTree = "<group>"; };
+		3743EBAA5FEABF978B1E5AA9 /* StateStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StateStoreTests.swift; sourceTree = "<group>"; };
 		38750673E0C974136C5D8D98 /* RouteBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteBuilder.swift; sourceTree = "<group>"; };
 		388D4B3A7FFA6EAE58015789 /* Atmosphere.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Atmosphere.swift; sourceTree = "<group>"; };
 		3BF3D18E6830E0BF5EC56055 /* JaiauWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JaiauWidget.swift; sourceTree = "<group>"; };
@@ -129,6 +132,7 @@
 		518B5BAE3755DF3E6A67593E /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
 		543A68239648CA3584C01F5E /* kazakhstan-map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "kazakhstan-map.json"; sourceTree = "<group>"; };
 		587AE816DFAD2BFBBFB075BA /* GameState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameState.swift; sourceTree = "<group>"; };
+		60FEE88E0144E5B6CCE8D1F6 /* HealthSyncTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthSyncTests.swift; sourceTree = "<group>"; };
 		672185C7C24532DC57E3A3F3 /* MapWorld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapWorld.swift; sourceTree = "<group>"; };
 		68141C4DC9198016750EC75E /* JournalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalTests.swift; sourceTree = "<group>"; };
 		6E29171AD295F816E7A76868 /* Route.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Route.swift; sourceTree = "<group>"; };
@@ -267,9 +271,11 @@
 				34F4176FA07F57714E9D948B /* AtmosphereTests.swift */,
 				B50E9BAD875ABC84E004AF0E /* CalendarTests.swift */,
 				518B5BAE3755DF3E6A67593E /* EngineTests.swift */,
+				60FEE88E0144E5B6CCE8D1F6 /* HealthSyncTests.swift */,
 				68141C4DC9198016750EC75E /* JournalTests.swift */,
 				48F1432768CA37F181D56A70 /* JourneyHistoryTests.swift */,
 				E600302AB7CB6877DD614386 /* RouteBuilderTests.swift */,
+				3743EBAA5FEABF978B1E5AA9 /* StateStoreTests.swift */,
 				CFF93B364217D680C3D7017A /* TestSupport.swift */,
 			);
 			path = JaiauTests;
@@ -540,9 +546,11 @@
 				AA9BE94C1FC9BBA702F0B345 /* AtmosphereTests.swift in Sources */,
 				DD1681A05E2351BCB59CF2F7 /* CalendarTests.swift in Sources */,
 				5AC7DCA19DEE7151C4DF8921 /* EngineTests.swift in Sources */,
+				50331C07493604E2681D5975 /* HealthSyncTests.swift in Sources */,
 				8E6D74E2FAFBA198C748D375 /* JournalTests.swift in Sources */,
 				24EE46E6161F2BE5107A6FF3 /* JourneyHistoryTests.swift in Sources */,
 				2C65D58D495370B97F2C44E9 /* RouteBuilderTests.swift in Sources */,
+				AD8848EF3CAEE868EA074A74 /* StateStoreTests.swift in Sources */,
 				A7E16E370DDE316781987A50 /* TestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -37,7 +37,7 @@ struct EngineTests {
     func healthDistanceWins() async {
         let h = await Harness(start: Fixtures.autumn)
         let hour = Fixtures.date(2026, 9, 28, 8)
-        h.engine.ingest(hourlySteps: [hour: ["iphone": 10_000]], hourlyKm: [hour: ["iphone": 8.2]])
+        await h.health(steps: [hour: 10_000], km: [hour: 8.2])
         #expect(abs(h.engine.kmToday - 8.2) < 0.0001)
         #expect(h.engine.stepsToday == 10_000)
         #expect(h.engine.usesHealthDistance)

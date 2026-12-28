@@ -40,7 +40,7 @@ struct JournalTests {
     func hourlyWeatherNote() async {
         let h = await Harness(start: Fixtures.autumn)
         let hour = Fixtures.date(2026, 9, 28, 8)
-        h.engine.ingest(hourlySteps: [hour: ["iphone": 4_000]], hourlyKm: [hour: ["iphone": 3.0]])
+        await h.health(steps: [hour: 4_000], km: [hour: 3.0])
         h.engine.addDebugSteps(1_000)
         h.engine.logWeather(WeatherNote(temperature: 12.4, condition: "cloudy", symbol: "cloud", place: "Павлодар"))
         h.engine.setNote("  Гулял по набережной  ", for: DayKey.key(Fixtures.autumn))
