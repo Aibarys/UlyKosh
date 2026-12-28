@@ -34,7 +34,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Приложение не записывает данные в Здоровье.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Жаяу показывает погоду там, где вы сейчас, и предлагает ближайший город как начало пути. Местоположение не сохраняется.</string>
+	<string>Жаяу показывает погоду там, где вы сейчас, и предлагает ближайший город как начало пути. В дневник записывается только название места, координаты не сохраняются.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

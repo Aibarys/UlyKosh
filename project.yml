@@ -40,7 +40,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         NSHealthShareUsageDescription: "Жаяу читает шаги и пройденное расстояние, чтобы превращать их в километры пути вашего путника."
-        NSLocationWhenInUseUsageDescription: "Жаяу показывает погоду там, где вы сейчас, и предлагает ближайший город как начало пути. Местоположение не сохраняется."
+        NSLocationWhenInUseUsageDescription: "Жаяу показывает погоду там, где вы сейчас, и предлагает ближайший город как начало пути. В дневник записывается только название места, координаты не сохраняются."
         NSHealthUpdateUsageDescription: "Приложение не записывает данные в Здоровье."
         ITSAppUsesNonExemptEncryption: false
         CFBundleShortVersionString: $(MARKETING_VERSION)
