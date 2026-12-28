@@ -10,6 +10,7 @@ struct StateStore {
 
     private var url: URL {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // Имя файла осталось от прежнего названия: с другим именем приложение не найдёт сохранённый путь.
         return directory.appendingPathComponent("ulykosh-state.json")
     }
 

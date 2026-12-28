@@ -1,6 +1,6 @@
-import json, math, random
+import json, math, os, random
 random.seed(7)
-OUT = "/Users/aiba/Documents/projects/UlyKosh/UlyKosh/Resources/kazakhstan-map.json"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Jaiau", "Resources", "kazakhstan-map.json")
 BBOX = (45.5, 39.5, 88.5, 56.5)
 
 def load(n): return json.load(open(n))['features']

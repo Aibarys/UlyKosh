@@ -1,13 +1,13 @@
 #!/bin/zsh
 # Release-архив для TestFlight и экспорт IPA. Требует вход в Apple ID в Xcode.
-#   scripts/archive.sh            — архив + экспорт IPA в ~/Library/Caches/UlyKosh/build/export
+#   scripts/archive.sh            — архив + экспорт IPA в ~/Library/Caches/Jaiau/build/export
 #   scripts/archive.sh upload     — архив + выгрузка в App Store Connect
 set -u
 cd "$(dirname "$0")/.."
-BUILD_DIR="$HOME/Library/Caches/UlyKosh/build"
+BUILD_DIR="$HOME/Library/Caches/Jaiau/build"
 mkdir -p "$BUILD_DIR"
 MODE="${1:-export}"
-ARCHIVE="$BUILD_DIR/UlyKosh.xcarchive"
+ARCHIVE="$BUILD_DIR/Jaiau.xcarchive"
 
 # Номер сборки растёт на единицу при каждой выгрузке и коммитится, чтобы App Store Connect не отклонил повтор.
 if [[ "$MODE" == "upload" ]]; then
@@ -20,14 +20,14 @@ if [[ "$MODE" == "upload" ]]; then
   sed -i '' -E "s/^([[:space:]]*CURRENT_PROJECT_VERSION:) \"$CUR\"/\1 \"$NEXT\"/" project.yml
   if ! grep -qE "^[[:space:]]*CURRENT_PROJECT_VERSION: \"$NEXT\"" project.yml; then echo "Не удалось поднять номер сборки"; exit 1; fi
   xcodegen generate > /dev/null
-  git add project.yml UlyKosh.xcodeproj/project.pbxproj
+  git add project.yml Jaiau.xcodeproj/project.pbxproj
   git commit -q -m "Сборка $VER ($NEXT) для TestFlight"
   echo "Номер сборки: $CUR → $NEXT, версия $VER"
 fi
 rm -rf "$ARCHIVE" "$BUILD_DIR/export"
 for attempt in 1 2 3; do
   true
-  log=$(xcodebuild archive -project UlyKosh.xcodeproj -scheme UlyKosh -configuration Release \
+  log=$(xcodebuild archive -project Jaiau.xcodeproj -scheme Jaiau -configuration Release \
         -destination 'generic/platform=iOS' -archivePath "$ARCHIVE" -derivedDataPath "$BUILD_DIR" \
         -allowProvisioningUpdates 2>&1)
   if echo "$log" | grep -q 'ARCHIVE SUCCEEDED'; then break; fi

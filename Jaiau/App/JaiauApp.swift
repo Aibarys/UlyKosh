@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct UlyKoshApp: App {
+struct JaiauApp: App {
     @State private var engine: GameEngine
 
     init() {

@@ -1,5 +1,5 @@
 import Foundation
-@testable import UlyKosh
+@testable import Jaiau
 
 /// Подменяемые часы для движка.
 final class TestClock: @unchecked Sendable {
@@ -19,7 +19,7 @@ enum Fixtures {
     }
 
     static func tempDirectory() -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ulykosh-tests-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("jaiau-tests-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

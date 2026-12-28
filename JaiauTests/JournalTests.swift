@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import UlyKosh
+@testable import Jaiau
 
 @MainActor
 struct JournalTests {

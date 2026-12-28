@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import UlyKosh
+@testable import Jaiau
 
 struct CalendarTests {
     @Test("Сезон определяется по месяцу")

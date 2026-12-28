@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import UlyKosh
+@testable import Jaiau
 
 /// Учёт шагов и расстояния по источникам «Здоровья».
 @MainActor

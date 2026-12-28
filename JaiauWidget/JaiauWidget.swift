@@ -18,14 +18,15 @@ struct KmProvider: TimelineProvider {
 }
 
 @main
-struct UlyKoshWidgetBundle: WidgetBundle {
+struct JaiauWidgetBundle: WidgetBundle {
     var body: some Widget {
-        UlyKoshWidget()
+        JaiauWidget()
     }
 }
 
-struct UlyKoshWidget: Widget {
+struct JaiauWidget: Widget {
     var body: some WidgetConfiguration {
+        // kind осталось от прежнего названия: по нему iOS узнаёт уже добавленные на экран виджеты.
         StaticConfiguration(kind: "UlyKoshKm", provider: KmProvider()) { entry in
             WidgetRootView(entry: entry)
                 .containerBackground(for: .widget) { Color.night }

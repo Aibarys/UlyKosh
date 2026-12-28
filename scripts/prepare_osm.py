@@ -5,14 +5,14 @@
     curl -L -o kazakhstan-latest.osm.pbf https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf
     python3 scripts/prepare_osm.py kazakhstan-latest.osm.pbf
 
-Пишет UlyKosh/Resources/kz-places.json и kz-roads.bin.
+Пишет Jaiau/Resources/kz-places.json и kz-roads.bin.
 Данные © участники OpenStreetMap, лицензия ODbL.
 """
 import json, math, os, re, struct, sys, collections, time
 import osmium
 
 PBF = sys.argv[1]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "UlyKosh", "Resources") + "/"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Jaiau", "Resources") + "/"
 ROAD_CLASSES = {
     "motorway": 1, "trunk": 1, "motorway_link": 1, "trunk_link": 1,
     "primary": 2, "primary_link": 2,

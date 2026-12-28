@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "13405D1367D0D680C2AAA318"
-               BuildableName = "UlyKosh.app"
-               BlueprintName = "UlyKosh"
-               ReferencedContainer = "container:UlyKosh.xcodeproj">
+               BlueprintIdentifier = "DC85E6EC6CF6C5ADA2D0FA42"
+               BuildableName = "Jaiau.app"
+               BlueprintName = "Jaiau"
+               ReferencedContainer = "container:Jaiau.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -29,10 +29,10 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "03336D1A75E1F887E4CC5265"
-               BuildableName = "UlyKoshTests.xctest"
-               BlueprintName = "UlyKoshTests"
-               ReferencedContainer = "container:UlyKosh.xcodeproj">
+               BlueprintIdentifier = "FAEBC00E292BE5B62FE0EC6B"
+               BuildableName = "JaiauTests.xctest"
+               BlueprintName = "JaiauTests"
+               ReferencedContainer = "container:Jaiau.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
          <BuildActionEntry
@@ -43,10 +43,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "468566073E1A469A57C5B7E9"
-               BuildableName = "UlyKoshWidget.appex"
-               BlueprintName = "UlyKoshWidget"
-               ReferencedContainer = "container:UlyKosh.xcodeproj">
+               BlueprintIdentifier = "35C9348F297BFE5DBAA407CA"
+               BuildableName = "JaiauWidget.appex"
+               BlueprintName = "JaiauWidget"
+               ReferencedContainer = "container:Jaiau.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -60,10 +60,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13405D1367D0D680C2AAA318"
-            BuildableName = "UlyKosh.app"
-            BlueprintName = "UlyKosh"
-            ReferencedContainer = "container:UlyKosh.xcodeproj">
+            BlueprintIdentifier = "DC85E6EC6CF6C5ADA2D0FA42"
+            BuildableName = "Jaiau.app"
+            BlueprintName = "Jaiau"
+            ReferencedContainer = "container:Jaiau.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -72,10 +72,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "03336D1A75E1F887E4CC5265"
-               BuildableName = "UlyKoshTests.xctest"
-               BlueprintName = "UlyKoshTests"
-               ReferencedContainer = "container:UlyKosh.xcodeproj">
+               BlueprintIdentifier = "FAEBC00E292BE5B62FE0EC6B"
+               BuildableName = "JaiauTests.xctest"
+               BlueprintName = "JaiauTests"
+               ReferencedContainer = "container:Jaiau.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -96,10 +96,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13405D1367D0D680C2AAA318"
-            BuildableName = "UlyKosh.app"
-            BlueprintName = "UlyKosh"
-            ReferencedContainer = "container:UlyKosh.xcodeproj">
+            BlueprintIdentifier = "DC85E6EC6CF6C5ADA2D0FA42"
+            BuildableName = "Jaiau.app"
+            BlueprintName = "Jaiau"
+            ReferencedContainer = "container:Jaiau.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -115,10 +115,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13405D1367D0D680C2AAA318"
-            BuildableName = "UlyKosh.app"
-            BlueprintName = "UlyKosh"
-            ReferencedContainer = "container:UlyKosh.xcodeproj">
+            BlueprintIdentifier = "DC85E6EC6CF6C5ADA2D0FA42"
+            BuildableName = "Jaiau.app"
+            BlueprintName = "Jaiau"
+            ReferencedContainer = "container:Jaiau.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

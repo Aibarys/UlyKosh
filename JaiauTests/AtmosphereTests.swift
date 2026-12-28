@@ -1,6 +1,6 @@
 import Testing
 import WeatherKit
-@testable import UlyKosh
+@testable import Jaiau
 
 /// Каждое состояние WeatherKit получает свою, правдоподобную картинку.
 struct AtmosphereTests {
