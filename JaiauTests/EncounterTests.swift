@@ -259,6 +259,21 @@ struct StopNatureTests {
         #expect(flamingo.fits(month: 7, terrain: .river, at: tengiz) && !flamingo.fits(month: 1, terrain: .river, at: tengiz))
     }
 
+    @Test("Ареалы сходятся со справочниками", arguments: [
+        ("n-pike", 7, Terrain.river, GeoPoint(lat: 52.3, lon: 77), GeoPoint(lat: 45.2, lon: 74.9)),         // есть в Иртыше, нет в дельте Или
+        ("n-catfish", 7, .river, GeoPoint(lat: 45.2, lon: 74.9), GeoPoint(lat: 52.3, lon: 77)),             // наоборот
+        ("n-kulan", 7, .desert, GeoPoint(lat: 44, lon: 78.5), GeoPoint(lat: 45, lon: 68)),                  // Алтын-Эмель, но не Бетпак-Дала
+        ("n-bearded-vulture", 7, .mountains, GeoPoint(lat: 43.1, lon: 77), GeoPoint(lat: 49.2, lon: 86)),   // Тянь-Шань, но не Алтай
+        ("n-reed-cat", 7, .river, GeoPoint(lat: 45.6, lon: 63.3), GeoPoint(lat: 45.2, lon: 74.9)),          // Сырдарья, но не Или
+        ("n-beaver", 7, .river, GeoPoint(lat: 50, lon: 82.6), GeoPoint(lat: 49.8, lon: 73.1)),              // Иртыш, но не Нура
+        ("n-demoiselle", 7, .steppe, GeoPoint(lat: 50.5, lon: 70), GeoPoint(lat: 43.6, lon: 52)),           // Коргалжын, но не Мангистау
+        ("n-pelican", 7, .river, GeoPoint(lat: 50.4, lon: 69), GeoPoint(lat: 54.9, lon: 69.1)),             // Тенгиз, но не Петропавловск
+    ])
+    func ranges(id: String, month: Int, terrain: Terrain, home: GeoPoint, away: GeoPoint) throws {
+        let e = try #require(Encounters.byId[id])
+        #expect(e.fits(month: month, terrain: terrain, at: home) && !e.fits(month: month, terrain: terrain, at: away))
+    }
+
     @Test("Соседние стоянки не повторяют друг друга, а длинный путь собирает десятки видов")
     func variety() throws {
         for (from, to) in routes {
